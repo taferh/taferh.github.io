@@ -15,8 +15,7 @@ import {
 import { home, about, person, baseURL, routes } from "@/resources";
 import { Mailchimp } from "@/components";
 import { ArcMotif } from "@/components/ArcMotif";
-import { Strengths } from "@/components/Strengths";
-import { Projects } from "@/components/work/Projects";
+import { Proof } from "@/components/Proof";
 import { Posts } from "@/components/blog/Posts";
 
 export async function generateMetadata() {
@@ -106,12 +105,10 @@ export default function Home() {
           </RevealFx>
         </Column>
       </Column>
-      <RevealFx translateY="12" delay={0.5} fillWidth>
-        <Strengths />
+      <RevealFx translateY="12" delay={0.5} fillWidth horizontal="center">
+        <Proof />
       </RevealFx>
-      <RevealFx translateY="16" delay={0.6}>
-        <Projects range={[1, 1]} />
-      </RevealFx>
+      {/* Project pages are listed under /work only; the home page leads with the proof list. */}
       {routes["/blog"] && (
         <Column fillWidth gap="24" marginBottom="l">
           <Row fillWidth paddingRight="64">
@@ -132,7 +129,6 @@ export default function Home() {
           </Row>
         </Column>
       )}
-      <Projects range={[2]} />
       <Mailchimp />
     </Column>
   );

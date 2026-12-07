@@ -1,3 +1,4 @@
+import type React from "react";
 import { About, Blog, Gallery, Home, Newsletter, Person, Social, Work } from "@/types";
 import { Line, Logo, Row, Text } from "@once-ui-system/core";
 
@@ -43,9 +44,8 @@ const home: Home = {
   image: "/og/home.png", // made at build time by src/app/og/[image]/route.tsx
   label: "Home",
   title: `${person.name}'s Portfolio`,
-  description: `${person.name}, ${person.role}. Scientist, engineer and consultant: from the first question to a system that runs.`,
-  // DRAFT positioning (Claude, 2026-12-07): an overview of the whole path, not one service.
-  headline: <>From the first question to a system that runs</>,
+  description: `${person.name}, ${person.role}. New technology, taken all the way to production.`,
+  headline: <>New technology, taken all the way to production</>,
   featured: {
     display: false, // was a link to a removed template project; point it at a real post later
     title: (
@@ -61,40 +61,76 @@ const home: Home = {
   },
   subline: (
     <>
-      I'm Hakim, principal consultant at Semantic Partners. I frame the problem with the client,
-      design the solution, lead the team that builds it, and show that it works. Twenty years
-      across research, pharma, healthcare and government.
+      I'm Hakim, principal consultant at Semantic Partners. My field has changed every few years:
+      RNA biology, medical devices, the semantic web, language models. Each time I learned the new
+      tools, combined them with what I knew, and delivered work that runs.
     </>
   ),
 };
 
-// Home page: what I deliver. One sentence each, then the evidence.
-export interface Strength {
-  title: string;
-  description: string;
-  evidence: string;
+// Home page: the proof, most recent first. Each line names something that was
+// delivered and that a visitor can check. Clients stay unnamed.
+export interface Company {
+  name: string;
+  url: string;
 }
 
-const strengths: Strength[] = [
+export interface ProofItem {
+  /** What was delivered. */
+  lead: string;
+  /** Its own page on this site, once there is one (e.g. "/work/translation"). */
+  href?: string;
+  /** Where it was delivered; linked to the company's website. */
+  company?: Company;
+  /** One sentence of evidence, shown after the lead. */
+  detail?: React.ReactNode;
+}
+
+const companies = {
+  semanticPartners: { name: "Semantic Partners", url: "https://www.semanticpartners.com" },
+  brz: { name: "BRZ", url: "https://www.brz.gv.at" },
+  semanticWebCompany: { name: "Semantic Web Company", url: "https://semantic-web.com" },
+} satisfies Record<string, Company>;
+
+const proof: ProofItem[] = [
   {
-    title: "Science",
-    description: "I treat a project like an experiment: a clear question, a method written down, a result someone else can repeat.",
-    evidence: "Physics diploma at ETH Zurich, PhD on RNA–RNA interactions, more than ten years of bioinformatics research.",
+    lead: "A scientific assistant for a pharma client",
+    company: companies.semanticPartners,
+    detail: (
+      <>
+        Built in about four months. Its answers come from publications, patents and biological
+        databases, can be traced to their sources, and it runs in production.
+      </>
+    ),
   },
   {
-    title: "Engineering",
-    description: "I design and build knowledge graphs, language-model systems and the platforms they run on, on premises or in the cloud.",
-    evidence: "A layout-preserving translation service, assistants for federal ministries, a fraud-detection knowledge graph.",
+    lead: "A knowledge graph for fraud detection",
+    company: companies.brz,
   },
   {
-    title: "Delivery",
-    description: "I lead small engineering teams from the first prototype to production, and keep scope, time and quality in view.",
-    evidence: "Technical lead at BRZ; more than 15 knowledge-graph projects at Semantic Web Company; Certified ScrumMaster.",
+    lead: "A high-volume translation system for the same fraud-detection work",
+    company: companies.brz,
+    detail: (
+      <>
+        20,000 documents a day in more than 400 languages, with the layout kept, on premises and on
+        open-source models only.
+      </>
+    ),
   },
   {
-    title: "Consulting",
-    description: "I work with the people who own the problem: workshops, requirements, proposals, and advice they can act on.",
-    evidence: "Pharma, healthcare and public-sector clients; started the BRZ Summer School and mentored 20 data scientists.",
+    lead: "Several projects taken from pre-sales to production",
+    company: companies.semanticWebCompany,
+  },
+  {
+    lead: "69 papers, 11,700+ citations",
+    detail: (
+      <>
+        On <a href="https://www.semanticscholar.org/author/Hakim-Tafer/48929825">Semantic Scholar</a>,
+        including <a href="https://doi.org/10.1093/bioinformatics/btn193">RNAplex</a>, my tool for
+        predicting RNA–RNA interactions, and{" "}
+        <a href="https://doi.org/10.1186/1748-7188-6-26">ViennaRNA Package 2.0</a>.
+      </>
+    ),
   },
 ];
 
@@ -316,4 +352,4 @@ const gallery: Gallery = {
   images: [],
 };
 
-export { person, social, newsletter, home, strengths, about, blog, work, gallery };
+export { person, social, newsletter, home, proof, about, blog, work, gallery };

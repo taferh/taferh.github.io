@@ -4,12 +4,13 @@ export {
   social,
   newsletter,
   home,
-  strengths,
+  proof,
   about,
   blog,
   work,
   gallery,
 } from "./content";
+export type { ProofItem, Company } from "./content";
 
 export {
   display,
