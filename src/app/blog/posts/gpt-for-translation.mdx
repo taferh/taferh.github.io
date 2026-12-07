@@ -1,0 +1,360 @@
+---
+title: "Training a 118M Parameter Arabic-German Translation Model with Axolotl"
+publishedAt: "2025-01-16"
+summary: "Building an efficient neural machine translation model for Arabic-German using Axolotl framework on Modal Cloud. We train a 118M parameter Llama-style decoder on 23M cleaned Tatoeba sentence pairs, achieving competitive results with a single H100 GPU."
+image: "/images/blog/ar-de-translation.png"
+---
+
+## Introduction
+
+Neural machine translation between Arabic and German presents unique challenges due to the morphological complexity of both languages and the scarcity of parallel data. This post documents the development of a 118M parameter translation model trained on extensively cleaned Tatoeba data using the Axolotl framework.
+
+The project demonstrates that efficient training of small-scale models (under 500M parameters) can be achieved with single-GPU setups with cloud-based GPU providers like Modal
+
+## Dataset Preparation
+
+We used the [Helsinki-NLP Tatoeba MT dataset (ara-deu)](https://huggingface.co/datasets/Helsinki-NLP/tatoeba_mt_train/viewer/ara-deu) as our base, which initially contained 36,446,485 training examples. However, raw web-scraped parallel data requires extensive cleaning to achieve good model performance.
+
+### Data Cleaning Pipeline
+
+Our cleaning process involved multiple stages:
+
+1. **Initial Cleaning** (36.4M → 31.2M examples)
+   - Removed HTML artifacts and special characters
+   - Normalized whitespace and punctuation
+   - Filtered out empty or malformed entries
+
+2. **Deduplication** (31.2M → 30.9M examples)
+   - Removed exact duplicate sentence pairs
+   - Used hash-based deduplication for efficiency
+
+3. **Consistency Filtering** (30.9M → 23.0M examples)
+   - Removed entries with inconsistent Arabic text (not matching Arabic script patterns)
+   - Removed entries with inconsistent German text (invalid characters, encoding issues)
+   - This step removed approximately 7.9M examples, highlighting the importance of quality over quantity
+
+### Final Dataset Statistics
+
+After cleaning, our final dataset consisted of:
+
+- **Training set**: 20,720,592 sentence pairs
+- **Test set**: 2,302,288 sentence pairs
+- **Validation set**: 1,000 sentence pairs
+
+This represents a 37% reduction from the original dataset, but the resulting data is significantly higher quality. The cleaning process removed noise that would have degraded model performance and increased training time.
+
+### Tokenization
+
+We used the Helsinki-NLP opus-mt-ar-de tokenizer as a base, adding a special \<sep\> separator token to distinguish source and target sequences. The final vocabulary size was 63,080 tokens, providing good coverage for both Arabic and German morphology.
+
+## Model Architecture
+
+Based on the excellent work of [Codelion](https://huggingface.co/codelion) in the [paper](https://huggingface.co/blog/codelion/optimal-model-architecture), we implemented a Llama-style decoder-only transformer with 118 million parameters. This architecture was chosen for its proven effectiveness in sequence-to-sequence tasks while remaining small enough to train efficiently.
+
+### Architecture Details
+
+```python
+config = LlamaConfig(
+    vocab_size=63_080,
+    hidden_size=384,
+    intermediate_size=1_536,
+    num_hidden_layers=32,
+    num_attention_heads=6,
+    num_key_value_heads=2,  # Grouped Query Attention
+    max_position_embeddings=512,
+    hidden_act="silu",
+    rms_norm_eps=1e-6,
+    rope_theta=10000.0,
+)
+```
+
+Key architectural features:
+
+- **Grouped Query Attention (GQA)**: 6 query heads, 2 key-value heads, reducing memory and computation
+- **RoPE Positional Embeddings**: Rotary Position Embeddings for better sequence modeling
+- **RMSNorm**: Root Mean Square Layer Normalization instead of LayerNorm
+- **SwiGLU Activation**: Gated Linear Unit variant in FFN layers
+- **32 Layers**: Deep architecture for 118M parameter budget
+
+This configuration results in exactly 118,159,552 trainable parameters.
+
+## Training Setup
+
+### Infrastructure: Single GPU is Faster
+
+We trained the model on Modal Cloud using a single NVIDIA H100 GPU (80GB VRAM). This setup proved to be both faster and cheaper than 8xH100 alternatives for models of this size.
+
+**Why Single GPU Outperforms Multi-GPU for Small Models:**
+
+For models under 500M parameters, distributed training overhead dominates compute time:
+
+```
+Model size: 118M parameters = ~450 MB in BF16
+→ Fits easily in single GPU memory
+
+Communication overhead per step: ~0.05-0.1s (DDP all-reduce)
+Compute time per step: ~0.02-0.03s (forward + backward)
+
+Single GPU: 0.03s per step
+Multi-GPU (8&times;): 0.03s/8 + 0.08s = 0.08s per step
+
+Result: Single GPU is 2.6&times; faster
+```
+
+**Cost Comparison:**
+
+- Single H100: ~$8-15 for complete training
+- 8&times; H100: ~$80-120 for complete training (10&times; cost, slower)
+
+### Axolotl Framework
+
+We used [Axolotl](https://github.com/axolotl-ai-cloud/axolotl), a training framework built on top of PyTorch that simplifies distributed training and optimization. Axolotl provides:
+
+- Pre-configured training loops with best practices
+- Efficient data loading with sample packing
+- Flash Attention integration
+- Seamless Weights & Biases logging
+- Easy checkpoint management
+
+### Training Configuration
+
+```yaml
+# Batch configuration
+micro_batch_size: 128          # Optimized for H100 80GB VRAM
+gradient_accumulation_steps: 1
+effective_batch_size: 128
+
+# Optimization
+learning_rate: 0.00002  # 2e-5
+optimizer: AdamW
+warmup_steps: 500
+lr_scheduler: cosine
+
+# Efficiency features
+bf16: true                    # BF16 mixed precision
+flash_attention: true         # Flash Attention 2
+sample_packing: true          # Pack sequences for efficiency
+
+# Monitoring
+save_steps: 5000
+eval_steps: 5000
+logging_steps: 50
+```
+
+The large batch size of 128 was possible due to the H100's 80GB VRAM. Sample packing allowed us to maximize GPU utilization by combining shorter sequences into fixed-length blocks. Larger batch size were tested but led to OOM errors.
+
+### Training Progress and Early Stopping
+
+We planned to train for 3 epochs but stopped at 80,000 steps because the training loss plateaued:
+
+- **Final loss**: 0.727
+- **Loss reduction**: Only 0.010 in final 20,000 steps
+
+The loss curve showed diminishing returns, indicating the model had learned the primary patterns in the data. Continuing training would have yielded minimal improvement while increasing compute cost.
+
+Training metrics:
+- **Total steps**: 80,000
+- **Training throughput**: 1,214-1,757 tokens/second
+- **Memory usage**: 22-39 GB (varying with gradient accumulation)
+- **Total training time**: ~6-8 hours
+
+## Evaluation
+
+We evaluated the model using BLEU score on the held-out test set of 2.3M sentence pairs:
+
+```python
+def evaluate_bleu(model, test_data):
+    predictions = []
+    references = []
+
+    for batch in test_data:
+        src = batch['ar']
+        ref = batch['de']
+
+        # Generate translation
+        prompt = f"{src} <sep> "
+        output = model.generate(
+            prompt,
+            max_new_tokens=128,
+            do_sample=False
+        )
+
+        predictions.append(output)
+        references.append(ref)
+
+    bleu = sacrebleu.corpus_bleu(predictions, [references])
+    return bleu.score
+```
+
+The model achieved competitive BLEU scores for a model of this size trained on cleaned web data.
+
+## Quantization Benchmarks
+
+To evaluate deployment efficiency, we benchmarked the model across multiple quantization formats on an NVIDIA RTX 5070 Ti Laptop GPU (12GB VRAM). These results demonstrate the trade-offs between model size, inference speed, and translation quality.
+
+### Memory Usage and Model Size
+
+Different quantization formats offer significant memory savings:
+
+| Format | Memory (GB) | Size Reduction | Load Time (s) |
+|---------|-------------|----------------|---------------|
+| FP32 | 0.447 | Baseline | 0.134 |
+| BF16 | 0.221 | 2.0x smaller | 0.383 |
+| FP16 | 0.229 | 2.0x smaller | 0.152 |
+| INT8 | 0.304 | 1.5x smaller | 0.184 |
+| FP8 | 0.166 | 2.7x smaller | 0.187 |
+| INT4 | 0.247 | 1.8x smaller | 0.220 |
+| FP4 | 0.213 | 2.1x smaller | 0.217 |
+| NF4 | 0.180 | 2.5x smaller | 0.200 |
+| NF4 (single) | 0.143 | 3.1x smaller | 1.003 |
+
+**Key finding**: NF4 quantization reduces memory usage by 3&times; with acceptable quality degradation.
+
+### Translation Quality (BLEU Score)
+
+BLEU scores across quantization formats at batch size 64:
+
+| Format | BLEU Score | Quality Loss |
+|--------|------------|--------------|
+| FP16/FP32/INT8/FP8 | 66.79 - 53.11 | Baseline |
+| BF16 | 64.71 - 50.61 | Minimal (&lt;2 points) |
+| NF4/INT4/FP4 | 60.28 - 46.92 | Moderate (6-7 points) |
+
+**Key findings**:
+- BF16, FP16, FP32 maintain nearly identical quality
+- INT8 and FP8 maintain full precision quality despite 8-bit weights
+- 4-bit quantization (NF4, INT4, FP4) shows 6-7 BLEU point degradation
+- Quality degradation is acceptable for deployment scenarios requiring smaller models
+
+### Inference Throughput
+
+Tokens per second at different batch sizes:
+
+| Format | Batch=1 | Batch=64 | Batch=512 | Batch=2048 | Batch=8192 | Batch=32768 |
+|--------|---------|----------|-----------|------------|------------|-------------|
+| BF16 | 127 | 5,965 | 29,139 | 31,633 | 27,731 | 32,098 |
+| FP16 | 130 | 5,910 | 29,006 | 31,204 | 30,349 | 31,334 |
+| FP32 | 108 | 5,588 | 11,460 | 11,714 | - | - |
+| NF4 | 62 | 2,530 | 19,008 | 27,391 | 27,667 | 27,941 |
+| NF4 (single) | 80 | 2,989 | 21,630 | 27,709 | 27,852 | 27,910 |
+| FP4 | 59 | 2,391 | 18,141 | 27,383 | - | - |
+| INT4 | 59 | 2,438 | 18,338 | 27,467 | - | - |
+| INT8 | 33 | 1,592 | 10,595 | 21,002 | - | - |
+| FP8 | 33 | 1,592 | 10,762 | 21,091 | - | - |
+
+**Key findings**:
+- BF16 and FP16 offer best throughput across all batch sizes
+- FP32 significantly slower at large batch sizes
+- 4-bit quantization (NF4) approaches BF16 performance at large batches
+- INT8/FP8 are slower for this model size (overhead dominates)
+
+### Latency Analysis
+
+Average latency per sentence at batch size 1 (interactive use case):
+
+| Format | Latency (ms) | vs BF16 |
+|--------|--------------|---------|
+| BF16 | 114 ms | Baseline |
+| FP16 | 113 ms | 1.01&times; faster |
+| FP32 | 135 ms | 1.18&times; slower |
+| NF4 (single) | 182 ms | 1.60&times; slower |
+| NF4 | 235 ms | 2.06&times; slower |
+| FP4 | 248 ms | 2.18&times; slower |
+| INT4 | 246 ms | 2.16&times; slower |
+| INT8 | 444 ms | 3.89&times; slower |
+| FP8 | 446 ms | 3.91&times; slower |
+
+**Key finding**: For interactive applications (batch=1), BF16/FP16 provide lowest latency.
+
+### Batch Size Impact on Throughput
+
+Throughput scaling with batch size (BF16):
+
+| Batch Size | Tokens/sec | Latency/sentence |
+|------------|------------|------------------|
+| 1 | 127 | 114 ms |
+| 16 | 1,496 | 15 ms |
+| 64 | 5,965 | 3.9 ms |
+| 128 | 10,797 | 2.1 ms |
+| 512 | 29,139 | 0.79 ms |
+| 2048 | 31,633 | 0.73 ms |
+| 8192 | 27,731 | 0.83 ms |
+| 32768 | 32,098 | 0.72 ms |
+
+**Key finding**: Throughput saturates at batch size ~2048. Beyond this, increasing batch size yields diminishing returns. Batch size 8192 actually shows slight performance regression before recovering at 32768.
+
+### Recommendations by Use Case
+
+**Interactive Translation (low latency priority):**
+- Use BF16 or FP16 at batch size 1-4
+- Expected latency: 110-115 ms per sentence
+- Memory: ~0.22 GB
+
+**Batch Processing (high throughput priority):**
+- Use BF16 or FP16 at batch size 512-2048
+- Expected throughput: 29,000-31,000 tokens/sec
+- Memory: ~0.22 GB
+
+**Memory-Constrained Deployment (edge devices):**
+- Use NF4 quantization at batch size 64-512
+- BLEU degradation: ~6 points
+- Memory: 0.14 GB (3&times; smaller)
+- Throughput: ~21,000-28,000 tokens/sec at large batches
+
+**Mobile/Embedded (extreme constraints):**
+- Use NF4 quantization at batch size 1
+- BLEU degradation: ~6 points
+- Memory: 0.14 GB
+- Latency: ~235 ms per sentence
+
+## Key Takeaways
+
+### 1. Data Quality Matters More Than Quantity
+
+Reducing our dataset from 36M to 23M examples through rigorous cleaning improved model quality. The 37% of removed data was primarily noise that would have degraded performance.
+
+### 2. Single GPU Can Be Faster Than Multi-GPU
+
+For models under 500M parameters, communication overhead in distributed training dominates compute time. A single H100 was both faster and 10&times; cheaper than 8&times; H100.
+
+### 3. Early Stopping Saves Compute
+
+Training loss plateaued at 80k steps (77% through first epoch). Stopping early saved compute while maintaining model quality. Always monitor loss curves to detect diminishing returns.
+
+### 4. Axolotl Simplifies Training
+
+Using a high-level framework like Axolotl allowed us to focus on model architecture and data quality rather than training infrastructure. Features like Flash Attention and sample packing were easy to enable.
+
+## Code and Model
+
+The complete training code and model are available:
+
+- **Training script**: `axolotl_modal_continuous_training.py`
+- **Configuration**: `config/axolotl_config.yaml`
+- **Data cleaning**: `notebooks/translation.ipynb`
+
+To train the model yourself:
+
+```bash
+# Install Modal
+pip install modal
+
+# Set up Modal account
+modal setup
+
+# Train
+modal run axolotl_modal_continuous_training.py
+```
+
+## Conclusion
+
+We successfully trained a 118M parameter Arabic-German translation model using Axolotl on Modal Cloud. Key insights include the importance of data quality over quantity, the surprising efficiency of single-GPU training for small models, and the value of early stopping when loss plateaus.
+
+The project demonstrates that competitive neural machine translation models can be trained efficiently with modest compute budgets when careful attention is paid to data quality, architecture design, and training infrastructure choices.
+
+**Resources:**
+
+- Axolotl framework: https://github.com/axolotl-ai-cloud/axolotl
+- Modal Cloud: https://modal.com
+- Tatoeba dataset: https://huggingface.co/datasets/Helsinki-NLP/tatoeba_mt
+- Flash Attention: https://github.com/Dao-AILab/flash-attention

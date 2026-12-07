@@ -1,0 +1,64 @@
+---
+title: "Building GPT-2 from Scratch"
+publishedAt: "2025-11-24"
+summary: "A deep dive into the GPT-2 architecture, exploring the transformer blocks, attention mechanisms, and the surprising distribution of parameters."
+image: "/images/gallery/ChatGPT-Architecture.drawio.svg"
+---
+
+I've recently finished reading **Sebastian Raschka's "Build a Large Language Model (From Scratch)"**, and it's been a great, albeit simplified journey into the internals of the models I rely on.
+Chapters 1-4 of the book cover the fundamental architecture, and I wanted to document my understanding of the Transformer blocks that power GPT-2.
+
+## The Architecture
+
+To visualize how everything fits together, I created a detailed diagram of the architecture, tracing the flow from tokenization to the final linear output layer.
+Going from right to left, the diagram shows the GPT-2 architecture in a top-down manner, providing first a high-level overview of the model, then delving into the details of each component.
+
+
+![GPT-2 Architecture](/images/gallery/ChatGPT-Architecture.drawio.svg)
+
+*Note: This diagram was created using draw.io. You can view the source file [here](/images/gallery/ChatGPT-Architecture.drawio).*
+
+### Key Components
+
+1.  **Input Embeddings**: We start by converting token IDs into dense vectors (`nn.Embedding`). Crucially, since the transformer has no inherent sense of order, we add **Positional Embeddings** to give the model context about where each token sits in the sequence.
+2.  **Transformer Blocks**: The core of the model. GPT-2 (Small) consists of 12 of these stacked layers. Each block contains:
+    *   **Layer Normalization**: Applied before the attention and feed-forward layers (Pre-Norm formulation).
+    *   **Masked Multi-Head Attention (MHA)**: The mechanism that allows tokens to "attend" to previous tokens. The "masked" part ensures the model can't cheat by looking at future tokens during training.
+    *   **Feed Forward Network (FFN)**: A two-layer perceptron that processes each token independently.
+    *   **Dropout**: Applied for regularization throughout.
+3.  **Output Head**: A final normalization step followed by a linear layer that projects the hidden states back to the vocabulary size to predict the next token logits.
+
+## Where are the Parameters?
+
+One of the most interesting insights I gained while breaking down the architecture is the distribution of parameters. Intuitively, one might think the **Multi-Head Attention** mechanism—the "brain" would be the most token dense part of a LLM.
+However, looking at the math tells a different story.
+
+The parameter counts for the two main sub-layers in a standard Transformer block (like GPT-2), assuming an embedding dimension `d_emb`.
+
+The attention mechanism consists of four main linear projections, whose dimensions are as follows:
+*   **Query (Wq)**: `d_emb × d_emb`
+*   **Key (Wk)**: `d_emb × d_emb`
+*   **Value (Wv)**: `d_emb × d_emb`
+*   **Output (Wo)**: `d_emb × d_emb`
+
+Total parameters (ignoring biases for simplicity):
+`P_MHA ≈ 4 × d_emb²`
+
+The Feed Forward Network (FFN) is a standard MLP with an expansion factor of 4 (a standard choice in GPT models). It projects the input from `d_emb` to `4 × d_emb` and back down.
+*   **First Layer (W1)**: `d_emb × 4d_emb`
+*   **Second Layer (W2)**: `4d_emb × d_emb`
+
+Total parameters:
+`P_FFN ≈ 2 × (d_emb × 4d_emb) = 8 × d_emb²`
+
+Comparing the two:
+`P_FFN / P_MHA = (8 × d_emb²) / (4 × d_emb²) = 2`
+
+**There are roughly twice as many free parameters in the Feed Forward layer than in the Multi-Head Attention layer!**
+
+This was a surprising realization. While attention provides the context understanding of information (determining *what* to look at), 
+the Feed Forward layers seems to act as a massive memory banks, where the model likely retains much of its factual knowledge.
+
+## Next Steps
+
+In the next step I look at how a decoder only LLM, like GPT-2, can be trained to be used for translation.
