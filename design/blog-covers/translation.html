@@ -1,0 +1,24 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="common.css"><style>
+.ar{position:absolute;right:150px;top:150px;direction:rtl;font:500 112px/1.3 'Noto Naskh Arabic';display:flex;gap:56px}
+.de{position:absolute;left:150px;top:560px;font:500 96px/1 'Source Serif 4';display:flex;gap:34px;letter-spacing:-.01em}
+.tagar{position:absolute;right:150px;top:100px}.tagde{position:absolute;left:150px;top:700px}
+.stats{position:absolute;left:150px;bottom:70px;font:400 26px/1 'Geist Mono';color:var(--muted)}
+.stats b{color:var(--ink);font-weight:400}
+svg{position:absolute;inset:0}
+.implicit{color:var(--muted)}
+</style></head><body>
+<svg id="s" width="1600" height="900"></svg>
+<div class="label tagar">Arabic</div>
+<div class="ar"><span id="a1">الكتاب</span><span id="a2">على</span><span id="a3">الطاولة</span></div>
+<div class="de"><span id="d1">Das Buch</span><span id="d2" class="implicit">liegt</span><span id="d3">auf</span><span id="d4">dem Tisch</span></div>
+<div class="label tagde">German</div>
+<div class="stats"><b>118M</b> parameters &nbsp;·&nbsp; <b>23M</b> sentence pairs &nbsp;·&nbsp; <b>1</b> H100 GPU</div>
+<script>
+document.fonts.ready.then(()=>{const s=document.getElementById('s'),r=id=>document.getElementById(id).getBoundingClientRect();
+const link=(a,d,w)=>{const A=r(a),D=r(d);const x1=A.left+A.width/2,y1=A.bottom-8,x2=D.left+D.width/2,y2=D.top-14;
+const p=document.createElementNS('http://www.w3.org/2000/svg','path');
+p.setAttribute('d',`M${x1},${y1} C${x1},${y1+150} ${x2},${y2-150} ${x2},${y2}`);
+p.setAttribute('fill','none');p.setAttribute('stroke','#3B46A0');p.setAttribute('stroke-width',w);p.setAttribute('stroke-linecap','round');s.appendChild(p);
+[[x1,y1],[x2,y2]].forEach(([x,y])=>{const c=document.createElementNS('http://www.w3.org/2000/svg','circle');c.setAttribute('cx',x);c.setAttribute('cy',y);c.setAttribute('r',6);c.setAttribute('fill','#3B46A0');s.appendChild(c)})};
+link('a1','d1',4);link('a2','d3',4);link('a3','d4',4);document.body.dataset.ready=1});
+</script></body></html>
