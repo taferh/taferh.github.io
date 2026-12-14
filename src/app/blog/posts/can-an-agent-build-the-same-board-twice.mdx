@@ -1,0 +1,87 @@
+---
+title: "Can an agent build the same board twice?"
+publishedAt: "2026-12-14"
+summary: "An agent with only a shell designed a pair of earrings that work. Another session would have built a different board, so I now take a device from requirements to an order in five steps, with a gate before the order."
+image: "/images/blog/can-an-agent-build-the-same-board-twice.png"
+---
+
+## Earrings from an agent with only a shell
+
+Recently I built a pair of traffic-light earrings as a present, with an AI agent that had nothing but a shell. It generated a design that was sent to [JLCPCB](https://jlcpcb.com). The boards came back from the fab and the earrings work, so firmware, 3D printed pieces and board all worked well together. It surprised me how the parts combining both software and hardware matched, without any technical human input.
+
+Two papers with Microsoft authors found that an agent with a shell does well on benchmark tasks. In [Freehand](https://arxiv.org/abs/2612.02442), an agent with one bash tool outscored Codex, Claude Code and Google's Gemini command-line tool in all 11 settings, at 45% lower cost. With weaker models, the makers' own harnesses still won. In [Is Bash All You Need?](https://arxiv.org/abs/2609.11999), bash alone beat a set of typed tools on both benchmarks.
+
+Outside benchmarks, Anthropic had Claude [design a speakerphone and two other devices](https://www.anthropic.com/research/claude-electronics-design) that still work, and Claude agents [found an enzyme system](https://www.anthropic.com/research/claude-discovers-novel-enzyme-system) that no one had described. Anthropic now [tells Claude Code users](https://code.claude.com/docs/en/large-codebases) to revisit their instruction files after major model releases, because rules written for weaker models can become overhead. It becomes clear that agents deliver useful answers on a broad variety of topics without dedicated harnesses.
+
+I wanted to know two things. Would another session have delivered the same earring? And how can the step from requirements to files a fab can make run on its own?
+
+## How the agent built them
+
+The agent worked through a shell in a Linux container in the cloud. It wrote a setup script that installed [KiCad](https://www.kicad.org), a board designer, and the [Freerouting](https://github.com/freerouting/freerouting) autorouter, which draws the copper tracks. It then wrote the board, the housing and the programming jig as code, and took its rules from the housing, the datasheets and the fab's own data.
+
+A Python script then places the parts and drives KiCad through its Python interface. The agent chose the board size, 14.5 x 42.5 mm, after I rejected a first layout as too bulky. The agent used no Model Context Protocol (MCP) server for KiCad. For this board, the shell and KiCad's own Python interface were enough.
+
+The housing and the radio set the positions. Each of the three lights shines into a printed light tube. The script keeps every assembled part out of a ring from 3.2 to 4.0 mm around each light. The chip antenna gets an 8 x 3 mm area free of copper, as its datasheet asks.
+
+The footprints, the copper pads under each part, come from the part data of the fab that makes and assembles the boards. The script also writes the fab's design rules into the project, so the final check uses the rules the router used.
+
+One [OpenSCAD](https://openscad.org) file, which describes shapes as code, generates the earring shell, back cover, lenses and the three parts of the charging case. A second file generates a spring-pin jig that holds each board for flashing. The case file copies the board's sizes by hand, and no check compares the case with the board.
+
+A check is a program that tests a fixed rule and gives the same answer every time. A review is new agents reading the files against the datasheets, and it can find a fault that no rule describes. My build needed both. Before I ordered, new agents read the design files and found three faults that the checks had passed.
+
+A connection hole (a via) sat inside the solder pad of a capacitor, where it can draw solder away from the joint. One pin of the antenna was connected to nothing. The battery's "+" mark was printed at the ground pin, which invites plugging the battery in backwards. All three were fixed before the order, and an automatic check now catches the first one.
+
+## Would another session build the same board?
+
+No. I gave my requirements to five fresh agents, each in a new session, and each wrote a design on paper. No two gave the same parts list, and none described the earring I built.
+
+| | Run 1 | Run 2 | Run 3 | Run 4 | Run 5 | My earring |
+|---|---|---|---|---|---|---|
+| Chip | [nRF52832](https://www.nordicsemi.com/Products/nRF52832) | [ESP32-C3](https://www.espressif.com/en/products/socs/esp32-c3) | ESP32-C3 | nRF52832 | ESP32-C3 | ESP32-C3 |
+| LEDs | plain RGB, 9 PWM pins | addressable | addressable | addressable | addressable | addressable |
+| Board (mm) | 13 x 32 | 14 x 34 | 14 x 34 | 14 x 34 | 14 x 34 | 14.5 x 42.5 |
+| Copper layers | 4 | 4 | 4 | 2 | 2 | 2 |
+| Parts on | front | back | front | front | front | front |
+| Antenna end | top | bottom | top | bottom | top | top |
+| Charger | [TP4054](https://www.lcsc.com/product-detail/C32574.html) | [MCP73831](https://www.microchip.com/en-us/product/MCP73831) | MCP73831 | MCP73831 | MCP73831 | TP4054 |
+| Regulator | [XC6206](https://www.lcsc.com/product-detail/Dropout-Regulators-LDO_Torex-Semicon-XC6206P332MR_C5446.html) | [RT9080](https://www.richtek.com/Products/Linear%20Regulators/Single%20Output%20Linear%20Regulator/RT9080) | RT9080 | XC6206 | [TLV755](https://www.ti.com/product/TLV755P) | [ME6211](https://www.lcsc.com/product-detail/C82942.html) |
+| Battery plug | [JST SH](https://www.jst-mfg.com/product/pdf/eng/eSH.pdf) | JST SH | JST SH | JST SH | JST SH | [MX1.25](https://www.lcsc.com/product-detail/C2905009.html) |
+| Case board | own, with boost | none | none | none | none | none |
+| First flash | debug clip | printed jig | printed jig | debug probe | printed clip | printed jig |
+| Estimate (€) | 110–130 | 110–125 | 110–130 | 120–130 | 110–120 | real order under budget |
+
+All five chose a chip antenna, a pouch cell on a plug and charging through spring pins in the case. All five also used a [DRV5032](https://www.ti.com/product/DRV5032) Hall switch, a small magnetic sensor, to detect a tap with a magnet.
+
+I then gave run 1, the proposed design furthest from my earring, to a new agent. It worked in a closed container with a shell and web access, and no human in the loop. It went from the requirements to every file the fab needs to make and assemble the boards, for the earring and for a second board in the charging case. It also wrote the print files, the firmware and the web page to interact with the device over Web Bluetooth.
+
+| | My earring | The agent's design |
+|---|---|---|
+| Chip | ESP32-C3 | nRF52832 |
+| LEDs | three addressable | three plain RGB, 9 PWM pins |
+| Copper layers | 2 | 4 |
+| Board (mm) | 14.5 x 42.5 | 13 x 32 |
+| Placed parts | 39 | 42 |
+| Case board | none | 28 x 12 mm, 7 parts |
+| Battery cell | 301230, about 70 to 80 mAh | 301225, about 50 to 60 mAh |
+| Earring front with loop (mm) | 17.0 x 52.9 x 10.8 | 16.3 x 42.6 x 8.0 |
+| Cost (€) | real order under budget | about 237, its own estimate |
+
+The agent's earring is smaller, partly because its cell is smaller and mine has 4 mm visors over the lamps. Part of the difference may come from me. In my build I answered the agent's questions and rejected a first layout as too bulky, and this run had nobody.
+
+![My earring on the left and the agent's design on the right, at the same scale: the top of each board, rendered by KiCad from its board file, and the front of each earring case, rendered from its print file.](/images/blog/can-an-agent-build-the-same-board-twice/compare-designs.png)
+
+The agent that built run 1 worked unattended up to the order files in 39 minutes. It checked its own work, and caught a capacitor wired to the wrong pin. But nobody built or tested its design, it asked no other agent for a review, and this was one run.
+
+## How do I go from requirements to an order today?
+
+I now take a device from its requirements to a board order in five steps, and I act only in the first and the last.
+
+1. I set the function, the look and the budget, and leave the board size open. The agent proposes a layout, and I accept or reject it.
+2. An agent with a shell writes the board as Python scripts that drive KiCad and the Freerouting autorouter, the case as an OpenSCAD file, and the firmware. One rebuild of the board script places the parts, writes the fab's design rules into KiCad, routes the board and writes the order files.
+3. Plain checks belong in the build script, because they give the same answer on the same files. They cover KiCad's design-rule check against the fab's rules, chip pins and stock against the fab's part data, vias inside pads and the firmware compile.
+4. Agents that did not build the design review its files in rounds, until one round finds no blocker. A written rule, the [board-order-gate](https://github.com/taferh/board-order-gate) skill, tells the design agent to start this review before every order. Each fault goes back into the script, and a fault that a script can catch becomes a new check.
+5. The gate before the order has four conditions. The machine checks pass, and every remaining fault has an explanation. Each part is in stock and in production, a review round finds no blocker, and the fab's cart gives the real price. When all four hold, I decide whether to order.
+
+![Who does what in my approach, shown on my earring build. I set the goal and decide, the design agent builds with KiCad, Freerouting and OpenSCAD in a cloud container, and new agents review its files. A fault found in the review goes back into the script. The red frame shows where the gate before an order acts, with its four conditions.](/images/blog/can-an-agent-build-the-same-board-twice/build-and-gate.svg)
+
+Before your agent's next board order, set the gate: the plain checks in the build script, and a review by fresh agents. Tell me what your agent built.
