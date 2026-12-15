@@ -1,7 +1,7 @@
 ---
 title: "Can an agent build the same board twice?"
 publishedAt: "2026-12-14"
-summary: "An agent with only a shell designed a pair of earrings that work. Another session would have built a different board, so I now take a device from requirements to an order in five steps, with a gate before the order."
+summary: "An agent with only a shell designed a pair of earrings that work. Another session would have built a different board, so next time I would take a device from requirements to an order in five steps, with a gate before the order."
 image: "/images/blog/can-an-agent-build-the-same-board-twice.png"
 ---
 
@@ -87,9 +87,9 @@ The agent that built run 1 worked unattended up to the order files in 39 minutes
 
 ## How do I go from requirements to an order today?
 
-I now take a device from its requirements to a board order in five steps, and I act only in the first and the last.
+Next time I would take a device from its requirements to a board order in five steps, and act only in the first and the last.
 
-1. I set the function, the look and the budget, and leave the board size open. The agent proposes a layout, and I accept or reject it.
+1. I set the function, the look and the budget, and leave the board size open. One session gives only one of many possible designs, so I ask a handful of new agents for a design on paper. I choose the one closest to my requirements, and only that one goes on to step 2.
 2. An agent with a shell writes the board as Python scripts that drive KiCad and the Freerouting autorouter, the case as an OpenSCAD file, and the firmware. One rebuild of the board script places the parts, writes the fab's design rules into KiCad, routes the board and writes the order files.
 3. Plain checks belong in the build script, because they give the same answer on the same files. They cover KiCad's design-rule check against the fab's rules, and chip pins and stock against the fab's part data. They also cover vias inside pads, overlaps between the printed parts and the firmware compile.
 4. Agents that did not build the design review its files in rounds, until one round finds no blocker. A written rule, the [board-order-gate](https://github.com/taferh/board-order-gate) skill, tells the design agent to start this review before every order. Each fault goes back into the script, and a fault that a script can catch becomes a new check.
