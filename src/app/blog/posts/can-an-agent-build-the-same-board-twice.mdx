@@ -95,6 +95,8 @@ Next time I would take a device from its requirements to a board order in five s
 4. Agents that did not build the design review its files in rounds, until one round finds no blocker. A written rule, the [board-order-gate](https://github.com/taferh/board-order-gate) skill, tells the design agent to start this review before every order. Each fault goes back into the script, and a fault that a script can catch becomes a new check.
 5. The gate before the order has four conditions. The machine checks pass, and every remaining fault has an explanation. Each part is in stock and in production, a review round finds no blocker, and the fab's cart gives the real price. When all four hold, I decide whether to order.
 
+The idea in step 1 is not new. Google DeepMind's [AlphaEvolve](https://arxiv.org/abs/2506.13131) searches many generated programs this way. It has programs that score each answer, and for an earring I have to judge myself.
+
 ![Who does what in the five steps. I set the goal, new agents propose designs on paper, and I choose one. The design agent builds it with KiCad, Freerouting and OpenSCAD in a cloud container, and other new agents review its files. A fault found in the review goes back into the script. The red frame shows where the gate before an order acts, with its four conditions.](/images/blog/can-an-agent-build-the-same-board-twice/build-and-gate.svg)
 
 Before you order a board that an agent designed, let other agents review it. In my build, they found three faults that the checks had missed. Have you built hardware with an agent? Tell me what went wrong and what worked.
