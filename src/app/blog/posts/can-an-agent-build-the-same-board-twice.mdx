@@ -27,7 +27,7 @@ The housing and the radio constrain the positions. For each of the three lights,
 
 The footprints, the copper pads under each part, come from the part data of the fab that makes and assembles the boards. The script also writes the fab's design rules into the project, so the final check uses the rules the router used.
 
-One [OpenSCAD](https://openscad.org) file, which describes shapes as code, generates the earring shell, back cover, lenses and the three parts of the charging case. The case dimensions are written by the agent based on the board size. The case file does not read the board's sizes from the board script.
+One [OpenSCAD](https://openscad.org) file, which describes shapes as code, generates the earring shell, back cover, lenses and the three parts of the charging case. The case dimensions are written by the agent based on the board size. The case file does not read the board's sizes from the board script. After the order I added a check that compares the sizes in the two files, and both builds stop if one differs.
 
 The correctness of my earrings was supervised by rule-based checks and agent-based reviews, which in theory could capture faults not detected by the checks. 
 Three issues were found:
@@ -36,7 +36,7 @@ Three issues were found:
 2. One pin of the antenna was connected to nothing. 
 3. The battery's "+" mark was printed at the ground pin, which invites plugging the battery in backwards.
 
-All three were fixed before the order, and an automatic check now catches the first one.
+All three were fixed before the order, and an automatic check now catches the first one. The design files are on [GitHub](https://github.com/taferh/traffic-light-earring).
 
 ## Would another session build the same board?
 
@@ -91,7 +91,7 @@ Next time I would take a device from its requirements to a board order in five s
 
 1. I set the function, the look and the budget, and leave the board size open. One session gives only one of many possible designs, so I ask a handful of new agents for a design on paper. I choose the one closest to my requirements, and only that one goes on to step 2.
 2. An agent with a shell writes the board as Python scripts that drive KiCad and the Freerouting autorouter, the case as an OpenSCAD file, and the firmware. One rebuild of the board script places the parts, writes the fab's design rules into KiCad, routes the board and writes the order files.
-3. Plain checks belong in the build script, because they give the same answer on the same files. They cover KiCad's design-rule check against the fab's rules, and chip pins and stock against the fab's part data. They also cover vias inside pads, overlaps between the printed parts and the firmware compile.
+3. Plain checks belong in the build script, because they give the same answer on the same files. They cover KiCad's design-rule check against the fab's rules, and chip pins and stock against the fab's part data. They also cover vias inside pads, the sizes that the board and the case share, overlaps between the printed parts and the firmware compile.
 4. Agents that did not build the design review its files in rounds, until one round finds no blocker. A written rule, the [board-order-gate](https://github.com/taferh/board-order-gate) skill, tells the design agent to start this review before every order. Each fault goes back into the script, and a fault that a script can catch becomes a new check.
 5. The gate before the order has four conditions. The machine checks pass, and every remaining fault has an explanation. Each part is in stock and in production, a review round finds no blocker, and the fab's cart gives the real price. When all four hold, I decide whether to order.
 
