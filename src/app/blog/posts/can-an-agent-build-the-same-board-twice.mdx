@@ -7,7 +7,7 @@ image: "/images/blog/can-an-agent-build-the-same-board-twice.png"
 
 ## Earrings from an agent with only a shell
 
-Recently I built a pair of traffic-light earrings as a present, with an AI agent that had nothing but a shell. It generated a design that was sent to [JLCPCB](https://jlcpcb.com). The boards came back from the fab and the earrings work, so firmware, 3D printed pieces and board all worked well together. It surprised me how the parts combining both software and hardware matched, without any technical human input.
+Recently I built a pair of traffic-light earrings as a present, with a plain naked AI agent. It generated a design that was sent to [JLCPCB](https://jlcpcb.com). The boards came back from the fab and ... all hardware / software / 3D printed pieces fitted nicely. Quite surprising.
 
 ![A pair of traffic-light earrings changing colours.](/images/blog/can-an-agent-build-the-same-board-twice/earrings-running.webp)
 
@@ -19,19 +19,24 @@ I wanted to know two things. Would another session have delivered the same earri
 
 ## How the agent built them
 
-The agent worked through a shell in a Linux container in the cloud. It wrote a setup script that installed [KiCad](https://www.kicad.org), a board designer, and the [Freerouting](https://github.com/freerouting/freerouting) autorouter, which draws the copper tracks. It then wrote the board, the housing and the programming jig as code, and took its rules from the housing, the datasheets and the fab's own data.
+The agent worked through a shell in a Linux container. It wrote a setup script that installed [KiCad](https://www.kicad.org), a board designer, and the [Freerouting](https://github.com/freerouting/freerouting) autorouter, which draws the copper tracks. It then wrote the board, the housing and the programming jig as code, and took its rules from the housing, the datasheets and the fab's own data.
 
-A Python script then places the parts and drives KiCad through its Python interface. The agent chose the board size, 14.5 x 42.5 mm, after I rejected a first layout as too bulky. The agent used no Model Context Protocol (MCP) server for KiCad. For this board, the shell and KiCad's own Python interface were enough.
+A Python script then places the parts and drives KiCad through its Python interface. The agent chose the board size, 14.5 x 42.5 mm, after I rejected a first layout as too bulky. For this board, the shell and KiCad's own Python interface were enough.
 
-The housing and the radio set the positions. Each of the three lights shines into a printed light tube. The script keeps every assembled part out of a ring from 3.2 to 4.0 mm around each light. The chip antenna gets an 8 x 3 mm area free of copper, as its datasheet asks.
+The housing and the radio constrain the positions. For each of the three lights, the script keeps every assembled part out of a ring from 3.2 to 4.0 mm around each light. The chip antenna gets an 8 x 3 mm area free of copper, as requested by the datasheet.
 
 The footprints, the copper pads under each part, come from the part data of the fab that makes and assembles the boards. The script also writes the fab's design rules into the project, so the final check uses the rules the router used.
 
-One [OpenSCAD](https://openscad.org) file, which describes shapes as code, generates the earring shell, back cover, lenses and the three parts of the charging case. A second file generates a spring-pin jig that holds each board for flashing. The case file copies the board's sizes by hand, and no check compares the case with the board.
+One [OpenSCAD](https://openscad.org) file, which describes shapes as code, generates the earring shell, back cover, lenses and the three parts of the charging case. The case dimensions are written by the agent based on the board size. The case file does not read the board's sizes from the board script.
 
-A check is a program that tests a fixed rule and gives the same answer every time. A review is new agents reading the files against the datasheets, and it can find a fault that no rule describes. My build needed both. Before I ordered, new agents read the design files and found three faults that the checks had passed.
+The correctness of my earrings was supervised by rule-based checks and agent-based reviews, which in theory could capture faults not detected by the checks. 
+Three issues were found:
 
-A connection hole (a via) sat inside the solder pad of a capacitor, where it can draw solder away from the joint. One pin of the antenna was connected to nothing. The battery's "+" mark was printed at the ground pin, which invites plugging the battery in backwards. All three were fixed before the order, and an automatic check now catches the first one.
+1. A connection hole (a via) sat inside the solder pad of a capacitor, where it can draw solder away from the joint. 
+2. One pin of the antenna was connected to nothing. 
+3. The battery's "+" mark was printed at the ground pin, which invites plugging the battery in backwards.
+
+All three were fixed before the order, and an automatic check now catches the first one.
 
 ## Would another session build the same board?
 
@@ -54,7 +59,7 @@ No. I gave my requirements to five fresh agents, each in a new session, and each
 
 All five chose a chip antenna, a pouch cell on a plug and charging through spring pins in the case. All five also used a [DRV5032](https://www.ti.com/product/DRV5032) Hall switch, a small magnetic sensor, to detect a tap with a magnet.
 
-I then gave run 1, the proposed design furthest from my earring, to a new agent. It worked in a closed container with a shell and web access, and no human in the loop. It went from the requirements to every file the fab needs to make and assemble the boards, for the earring and for a second board in the charging case. It also wrote the print files, the firmware and the web page to interact with the device over Web Bluetooth.
+I then gave run 1, the proposed design furthest from my earring, to a new agent. It worked in a closed container with a shell and web access, without any human feedback. It went from the requirements to deliver every file the fab needs to make and assemble the boards, for the earring and for a second board in the charging case. It also wrote the 3D print files, the firmware and the web page to interact with the device over Web Bluetooth.
 
 | | My earring | The agent's design |
 |---|---|---|
@@ -68,13 +73,13 @@ I then gave run 1, the proposed design furthest from my earring, to a new agent.
 | Earring front with loop (mm) | 17.0 x 52.9 x 10.8 | 16.3 x 42.6 x 8.0 |
 | Cost (€) | real order under budget | about 237, its own estimate |
 
-The agent's earring is smaller, partly because its cell is smaller and mine has 4 mm visors over the lamps. Part of the difference may come from me. In my build I answered the agent's questions and rejected a first layout as too bulky, and this run had nobody.
+The agent's earring is smaller, partly because its cell is smaller and mine has 4 mm visors over the lamps. Part of the difference may come from me, as in contrast to this run, I answered the agent's questions and rejected a first layout as too bulky.
 
 ![My earring on the left and the agent's design on the right, at the same scale: the top of each board, rendered by KiCad from its board file, and the front of each earring case, rendered from its print file.](/images/blog/can-an-agent-build-the-same-board-twice/compare-designs.png)
 
 The charging cases differ too. The agent put the large 18650 battery under the earrings, and mine lies beside them. Its case is 46 x 76 x 36 mm, and mine is 80.2 x 82.2 x 25.7 mm.
 
-But the agent's case does not fit together as drawn. The shelf that holds the earrings is 0.4 mm wider than the inside of the box, and the frames around the earrings keep the lid from closing. The agent's own checks did not report it.
+But the agent's case does not fit together as drawn. The shelf that holds the earrings is 0.4 mm wider than the inside of the box, and the frames around the earrings keep the lid from closing. The agent checked that each part is a closed shape, but not that the parts fit together. The fault came out only later, when a script tested both cases for overlapping parts.
 
 ![My charging case on the left and the agent's on the right, at the same scale: open from above, and cut open with the lid closed. Red circles mark where the agent's parts overlap.](/images/blog/can-an-agent-build-the-same-board-twice/compare-cases.png)
 
@@ -86,7 +91,7 @@ I now take a device from its requirements to a board order in five steps, and I 
 
 1. I set the function, the look and the budget, and leave the board size open. The agent proposes a layout, and I accept or reject it.
 2. An agent with a shell writes the board as Python scripts that drive KiCad and the Freerouting autorouter, the case as an OpenSCAD file, and the firmware. One rebuild of the board script places the parts, writes the fab's design rules into KiCad, routes the board and writes the order files.
-3. Plain checks belong in the build script, because they give the same answer on the same files. They cover KiCad's design-rule check against the fab's rules, chip pins and stock against the fab's part data, vias inside pads and the firmware compile.
+3. Plain checks belong in the build script, because they give the same answer on the same files. They cover KiCad's design-rule check against the fab's rules, and chip pins and stock against the fab's part data. They also cover vias inside pads, overlaps between the printed parts and the firmware compile.
 4. Agents that did not build the design review its files in rounds, until one round finds no blocker. A written rule, the [board-order-gate](https://github.com/taferh/board-order-gate) skill, tells the design agent to start this review before every order. Each fault goes back into the script, and a fault that a script can catch becomes a new check.
 5. The gate before the order has four conditions. The machine checks pass, and every remaining fault has an explanation. Each part is in stock and in production, a review round finds no blocker, and the fab's cart gives the real price. When all four hold, I decide whether to order.
 
