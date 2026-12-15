@@ -9,6 +9,8 @@ image: "/images/blog/can-an-agent-build-the-same-board-twice.png"
 
 Recently I built a pair of traffic-light earrings as a present, with an AI agent that had nothing but a shell. It generated a design that was sent to [JLCPCB](https://jlcpcb.com). The boards came back from the fab and the earrings work, so firmware, 3D printed pieces and board all worked well together. It surprised me how the parts combining both software and hardware matched, without any technical human input.
 
+![A pair of traffic-light earrings changing colours.](/images/blog/can-an-agent-build-the-same-board-twice/earrings-running.webp)
+
 Two papers with Microsoft authors found that an agent with a shell does well on benchmark tasks. In [Freehand](https://arxiv.org/abs/2612.02442), an agent with one bash tool outscored Codex, Claude Code and Google's Gemini command-line tool in all 11 settings, at 45% lower cost. With weaker models, the makers' own harnesses still won. In [Is Bash All You Need?](https://arxiv.org/abs/2609.11999), bash alone beat a set of typed tools on both benchmarks.
 
 Outside benchmarks, Anthropic had Claude [design a speakerphone and two other devices](https://www.anthropic.com/research/claude-electronics-design) that still work, and Claude agents [found an enzyme system](https://www.anthropic.com/research/claude-discovers-novel-enzyme-system) that no one had described. Anthropic now [tells Claude Code users](https://code.claude.com/docs/en/large-codebases) to revisit their instruction files after major model releases, because rules written for weaker models can become overhead. It becomes clear that agents deliver useful answers on a broad variety of topics without dedicated harnesses.
@@ -69,6 +71,12 @@ I then gave run 1, the proposed design furthest from my earring, to a new agent.
 The agent's earring is smaller, partly because its cell is smaller and mine has 4 mm visors over the lamps. Part of the difference may come from me. In my build I answered the agent's questions and rejected a first layout as too bulky, and this run had nobody.
 
 ![My earring on the left and the agent's design on the right, at the same scale: the top of each board, rendered by KiCad from its board file, and the front of each earring case, rendered from its print file.](/images/blog/can-an-agent-build-the-same-board-twice/compare-designs.png)
+
+The charging cases differ too. The agent put the large 18650 battery under the earrings, and mine lies beside them. Its case is 46 x 76 x 36 mm, and mine is 80.2 x 82.2 x 25.7 mm.
+
+But the agent's case does not fit together as drawn. The shelf that holds the earrings is 0.4 mm wider than the inside of the box, and the frames around the earrings keep the lid from closing. The agent's own checks did not report it.
+
+![My charging case on the left and the agent's on the right, at the same scale: open from above, and cut open with the lid closed. Red circles mark where the agent's parts overlap.](/images/blog/can-an-agent-build-the-same-board-twice/compare-cases.png)
 
 The agent that built run 1 worked unattended up to the order files in 39 minutes. It checked its own work, and caught a capacitor wired to the wrong pin. But nobody built or tested its design, it asked no other agent for a review, and this was one run.
 
