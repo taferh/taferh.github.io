@@ -1,0 +1,190 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../blog-covers/common.css"><style>
+html,body{width:1600px;height:980px;overflow:hidden}
+.header{position:absolute;left:72px;right:72px;top:38px;display:flex;align-items:baseline;justify-content:space-between;gap:24px;border-bottom:1px solid #D9D1BF;padding-bottom:16px}
+.title{font:500 35px/1.15 'Source Serif 4';color:var(--ink);letter-spacing:-.01em;white-space:nowrap}
+.subtitle{font:400 18.5px/1.2 'Geist Mono';color:var(--muted);white-space:nowrap}
+
+.stage-grid{position:absolute;left:72px;right:72px;top:120px;display:grid;grid-template-columns:repeat(4,1fr);gap:32px}
+.step{border-radius:14px;padding:20px 22px;border:1px solid #D9D1BF;background:#FBF9F4;box-shadow:0 16px 32px -24px rgba(29,27,23,.26);position:relative;height:356px}
+.step.past{background:#F8F5EC;border:1.5px dashed #BFB59E;box-shadow:none}
+.step.now{background:var(--ink);color:#EDE8DC;border-color:var(--ink);box-shadow:0 20px 38px -22px rgba(29,27,23,.5)}
+.step.gate{border:2px solid var(--indigo);background:#FBF9F4}
+
+.step-num{display:inline-block;padding:4px 9px;border-radius:6px;font:500 12.5px/1 Geist;letter-spacing:.1em;text-transform:uppercase;margin-bottom:11px;background:#EAE3D2;color:var(--muted)}
+.step.past .step-num{background:#E8E1D1;color:#7B7261}
+.step.now .step-num{background:var(--indigo);color:#F5F1E8}
+.step.gate .step-num{background:rgba(59,70,160,.12);color:var(--indigo)}
+
+.step h2{font:500 24px/1.18 'Source Serif 4';margin-bottom:5px;color:var(--ink)}
+.step.past h2{color:#5E574A;text-decoration:line-through;text-decoration-color:#A89F8B;text-decoration-thickness:2px}
+.step.now h2{color:#FBF9F4}
+.step .sub{font:400 14.5px/1.35 'Geist Mono';color:var(--muted);margin-bottom:14px}
+.step.now .sub{color:#C8C0AE}
+
+.items{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:9px}
+.items li{font:400 16px/1.38 Geist;color:#2E2B25;padding-left:15px;position:relative}
+.step.past .items li{color:#5A5347}
+.step.now .items li{color:#E4DEC9}
+.items li::before{content:"›";position:absolute;left:0;color:var(--indigo);font-weight:600}
+.step.past .items li::before{color:#9B917E}
+.step.now .items li::before{color:#9AA3E6}
+
+.branches{display:flex;flex-direction:column;gap:10px;margin-top:2px}
+.branch{border:1px solid #D9D1BF;border-radius:10px;padding:10px 12px;background:#F5F1E8}
+.branch .bhead{font:500 13.5px/1.2 'Geist Mono';color:var(--indigo);margin-bottom:4px}
+.branch p{font:400 14.5px/1.35 Geist;color:#2E2B25}
+
+.export-box{position:absolute;left:72px;top:542px;width:340px;height:132px;border:1.5px solid #C9BFA8;border-radius:12px;padding:15px 18px;background:#FBF9F4;display:flex;flex-direction:column;justify-content:center}
+.export-box .tag{font:500 12px/1 Geist;letter-spacing:.11em;text-transform:uppercase;color:#6E6758;margin-bottom:6px}
+.export-box .etitle{font:500 19px/1.2 'Source Serif 4';color:var(--ink);margin-bottom:5px}
+.export-box p{font:400 14.5px/1.36 Geist;color:#3E3A32}
+
+.fallback-box{position:absolute;left:444px;top:542px;width:292px;height:132px;border:2px dashed var(--indigo);border-radius:12px;padding:15px 18px;background:#F8F7FB;display:flex;flex-direction:column;justify-content:center}
+.fallback-box .tag{font:500 12px/1 Geist;letter-spacing:.11em;text-transform:uppercase;color:var(--indigo);margin-bottom:6px}
+.fallback-box .ftitle{font:500 19px/1.2 'Source Serif 4';color:var(--ink);margin-bottom:5px}
+.fallback-box p{font:400 14.5px/1.36 Geist;color:#3E3A32}
+
+.git-layer{position:absolute;left:72px;right:72px;top:736px;height:172px;background:#FBF9F4;border:1.5px solid #C9BFA8;border-radius:14px;padding:18px 24px 20px;box-shadow:0 14px 28px -22px rgba(29,27,23,.24)}
+.git-top{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:6px}
+.git-top .gtag{font:500 12.5px/1 Geist;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.git-top .gnote{font:400 14.5px/1 'Geist Mono';color:var(--indigo)}
+.git-title{font:500 22px/1.2 'Source Serif 4';color:var(--ink);margin-bottom:12px}
+.pills{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.pill{background:#F5F1E8;border:1px solid #DCD3C0;border-radius:10px;padding:10px 14px}
+.pill .code{font:500 15.5px/1.2 'Geist Mono';color:var(--ink);margin-bottom:3px}
+.pill .desc{font:400 14px/1.3 Geist;color:var(--muted)}
+
+.footnote{position:absolute;left:72px;right:72px;bottom:28px;display:flex;justify-content:space-between;font:400 16px/1.3 'Geist Mono';color:var(--muted)}
+svg{position:absolute;inset:0;pointer-events:none}
+</style></head><body>
+<div class="header">
+  <div class="title">My declauding path: from Claude to a portable workflow</div>
+  <div class="subtitle">Past setup → active bridge → Jan 9 decision</div>
+</div>
+
+<div class="stage-grid">
+  <div class="step past" id="s0">
+    <div class="step-num">Past · Replaced</div>
+    <h2>Claude setup</h2>
+    <div class="sub">Claude.ai + Claude Code</div>
+    <ul class="items">
+      <li>Daily coding &amp; knowledge work</li>
+      <li>Projects &amp; artifacts in web app</li>
+      <li>CLAUDE.md, hooks &amp; MCP locally</li>
+      <li>New domain blocks triggered exit</li>
+    </ul>
+  </div>
+
+  <div class="step now" id="s1">
+    <div class="step-num">Now · Active bridge</div>
+    <h2>Gemini bridge</h2>
+    <div class="sub">Gemini 4 Neon (59) · Antigravity</div>
+    <ul class="items">
+      <li>Already running off Claude today</li>
+      <li>Reads exported git rules &amp; skills</li>
+      <li>Disable interaction logs in settings</li>
+      <li>1-month coding &amp; quota test</li>
+    </ul>
+  </div>
+
+  <div class="step gate" id="s2">
+    <div class="step-num">After Jan 9, 2027</div>
+    <h2>Harness checkpoint</h2>
+    <div class="sub">30-day agent pilot ends</div>
+    <div class="branches">
+      <div class="branch">
+        <div class="bhead">Option A · Stay on Antigravity</div>
+        <p>Keep it if Neon coding &amp; quotas hold up and pilot terms stay narrow.</p>
+      </div>
+      <div class="branch">
+        <div class="bhead">Option B · Move to Pi</div>
+        <p>One open client routing Gemini, ZDR open weights and local models.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="step" id="s3">
+    <div class="step-num">Ongoing</div>
+    <h2>Next policy shift</h2>
+    <div class="sub">No client-level lock-in</div>
+    <ul class="items">
+      <li>Rules, skills &amp; hooks stay in git</li>
+      <li>Swap model or provider in one config</li>
+      <li>Re-run the same deterministic checks</li>
+      <li>No workflow rebuild on future limits</li>
+    </ul>
+  </div>
+</div>
+
+<div class="export-box" id="exp">
+  <div class="tag">One-time export · Before canceling</div>
+  <div class="etitle">Pull assets out of Claude</div>
+  <p>Claude in Chrome exports artifacts; Export memory saves Markdown; Projects, rules &amp; hooks move to git.</p>
+</div>
+
+<div class="fallback-box" id="fb">
+  <div class="tag">Escape hatch · On demand</div>
+  <div class="ftitle">ZDR open-weight API</div>
+  <p>DeepInfra (DeepSeek V4.1 Flash / Kimi K3.1 Pro): zero prompt logs and a pinned checkpoint.</p>
+</div>
+
+<div class="git-layer" id="git">
+  <div class="git-top">
+    <span class="gtag">Constant foundation · Plain git repositories</span>
+    <span class="gnote">read unchanged across Claude, Antigravity &amp; Pi</span>
+  </div>
+  <div class="git-title">What never has to be rebuilt when I switch models</div>
+  <div class="pills">
+    <div class="pill"><div class="code">AGENTS.md</div><div class="desc">Exported projects &amp; rules</div></div>
+    <div class="pill"><div class="code">SKILL.md</div><div class="desc">Ported skills &amp; commands</div></div>
+    <div class="pill"><div class="code">scripts + CI</div><div class="desc">Claude hooks → repo checks</div></div>
+    <div class="pill"><div class="code">git + MCP</div><div class="desc">Artifacts &amp; tool configs</div></div>
+  </div>
+</div>
+
+<svg id="s" width="1600" height="980"></svg>
+
+<div class="footnote">
+  <span>Exported workflow tested end to end on this post · coding &amp; quota check in progress</span>
+  <span>Fig. 2 · Personal declauding plan</span>
+</div>
+
+<script>
+document.fonts.ready.then(()=>{
+  const r=id=>document.getElementById(id).getBoundingClientRect();
+  const s0=r('s0'), s1=r('s1'), s2=r('s2'), s3=r('s3'), exp=r('exp'), fb=r('fb'), git=r('git');
+  const svg=document.getElementById('s');
+  const yMid=s1.top+s1.height*0.48;
+  const gTop=git.top;
+  const laneX=fb.right+24;
+  const c2X=s2.left+s2.width*0.5;
+  const c3X=s3.left+s3.width*0.5;
+  const expX=s0.left+s0.width*0.5;
+  const fbX=fb.left+80;
+  svg.innerHTML=`<defs>
+    <marker id="ma" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3B46A0"/></marker>
+    <marker id="mg" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#6E6758"/></marker>
+  </defs>
+  <line x1="${s0.right+4}" y1="${yMid}" x2="${s1.left-10}" y2="${yMid}" stroke="#3B46A0" stroke-width="3.2" stroke-linecap="round" marker-end="url(#ma)"/>
+  <line x1="${s1.right+4}" y1="${yMid}" x2="${s2.left-10}" y2="${yMid}" stroke="#3B46A0" stroke-width="3.2" stroke-linecap="round" marker-end="url(#ma)"/>
+  <line x1="${s2.right+4}" y1="${yMid}" x2="${s3.left-10}" y2="${yMid}" stroke="#3B46A0" stroke-width="3.2" stroke-linecap="round" marker-end="url(#ma)"/>
+
+  <line x1="${expX}" y1="${s0.bottom+4}" x2="${expX}" y2="${exp.top-10}" stroke="#6E6758" stroke-width="2.4" marker-end="url(#mg)"/>
+  <line x1="${expX}" y1="${exp.bottom+4}" x2="${expX}" y2="${gTop-10}" stroke="#6E6758" stroke-width="2.4" marker-end="url(#mg)"/>
+  <rect x="${expX+12}" y="${(exp.bottom+gTop)/2-14}" width="144" height="28" rx="6" fill="#F5F1E8" stroke="#D9D1BF" stroke-width="1"/>
+  <text x="${expX+84}" y="${(exp.bottom+gTop)/2+5}" text-anchor="middle" font-family="Geist Mono, monospace" font-size="13.5" fill="#6E6758">commits to git</text>
+
+  <line x1="${fbX}" y1="${s1.bottom+4}" x2="${fbX}" y2="${fb.top-10}" stroke="#3B46A0" stroke-width="2.5" stroke-dasharray="6 5" marker-end="url(#ma)"/>
+  <rect x="${fbX+12}" y="${(s1.bottom+fb.top)/2-14}" width="154" height="28" rx="6" fill="#F5F1E8" stroke="#D9D1BF" stroke-width="1"/>
+  <text x="${fbX+89}" y="${(s1.bottom+fb.top)/2+5}" text-anchor="middle" font-family="Geist Mono, monospace" font-size="13" fill="#3B46A0">blocked / private</text>
+
+  <line x1="${laneX}" y1="${gTop-4}" x2="${laneX}" y2="${s1.bottom+10}" stroke="#6E6758" stroke-width="2.4" marker-end="url(#mg)"/>
+  <line x1="${c2X}" y1="${gTop-4}" x2="${c2X}" y2="${s2.bottom+10}" stroke="#6E6758" stroke-width="2.4" marker-end="url(#mg)"/>
+  <line x1="${c3X}" y1="${gTop-4}" x2="${c3X}" y2="${s3.bottom+10}" stroke="#6E6758" stroke-width="2.4" marker-end="url(#mg)"/>
+
+  <rect x="${(c2X+c3X)/2-116}" y="${exp.top+exp.height/2-15}" width="232" height="30" rx="6" fill="#F5F1E8" stroke="#D9D1BF" stroke-width="1"/>
+  <text x="${(c2X+c3X)/2}" y="${exp.top+exp.height/2+5}" text-anchor="middle" font-family="Geist Mono, monospace" font-size="13.5" fill="#6E6758">feeds now &amp; future phases</text>`;
+  document.body.dataset.ready=1;
+});
+</script>
+</body></html>

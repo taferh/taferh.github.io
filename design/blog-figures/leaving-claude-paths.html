@@ -1,0 +1,171 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../blog-covers/common.css"><style>
+html,body{width:1600px;height:960px;overflow:hidden}
+.header{position:absolute;left:72px;right:72px;top:48px;display:flex;align-items:baseline;justify-content:space-between;border-bottom:1px solid #D9D1BF;padding-bottom:20px}
+.title{font:500 35px/1.15 'Source Serif 4';color:var(--ink);letter-spacing:-.01em;white-space:nowrap}
+.subtitle{font:400 18.5px/1.3 'Geist Mono';color:var(--muted);white-space:nowrap}
+.grid{position:absolute;left:72px;right:72px;top:148px;bottom:86px;display:grid;grid-template-columns:repeat(4,1fr);gap:22px}
+.col{background:#FBF9F4;border:1px solid #D9D1BF;border-radius:14px;padding:26px 24px 24px;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 16px 32px -24px rgba(29,27,23,.28)}
+.col.chosen{background:var(--ink);color:#EDE8DC;border-color:var(--ink);box-shadow:0 22px 42px -22px rgba(29,27,23,.5)}
+.col.fallback{border:2px dashed var(--indigo);background:#F8F7FB}
+.top{border-bottom:1px solid #E4DDCD;padding-bottom:18px;margin-bottom:18px}
+.col.chosen .top{border-bottom-color:rgba(237,232,220,.18)}
+.badge{display:inline-block;padding:5px 10px;border-radius:6px;font:500 13px/1 Geist;letter-spacing:.1em;text-transform:uppercase;margin-bottom:14px;background:#EAE3D2;color:var(--muted)}
+.col.fallback .badge{background:rgba(59,70,160,.12);color:var(--indigo)}
+.col.chosen .badge{background:var(--indigo);color:#F5F1E8}
+.name{font:500 25px/1.2 'Source Serif 4';margin-bottom:10px;color:var(--ink)}
+.col.chosen .name{color:#FBF9F4}
+.cost{font:400 16px/1.45 'Geist Mono';color:var(--muted)}
+.col.chosen .cost{color:#C8C0AE}
+.body{flex:1;display:flex;flex-direction:column;gap:20px}
+.group-label{display:flex;align-items:center;gap:8px;font:500 14px/1 Geist;letter-spacing:.12em;text-transform:uppercase;margin-bottom:10px}
+.pro-label{color:#2A6B4A}
+.con-label{color:#A8382B}
+.col.chosen .pro-label{color:#7BD3A5}
+.col.chosen .con-label{color:#F29B8F}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block}
+.pro-label .dot{background:#2A6B4A}
+.con-label .dot{background:#A8382B}
+.col.chosen .pro-label .dot{background:#7BD3A5}
+.col.chosen .con-label .dot{background:#F29B8F}
+ul{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:10px}
+li{font:400 17px/1.42 Geist;color:#2E2B25;padding-left:18px;position:relative}
+.col.chosen li{color:#E4DEC9}
+li::before{position:absolute;left:0;top:0;font-weight:600}
+.pros li::before{content:"+";color:#2A6B4A}
+.cons li::before{content:"−";color:#A8382B}
+.col.chosen .pros li::before{color:#7BD3A5}
+.col.chosen .cons li::before{color:#F29B8F}
+.verdict{margin-top:18px;padding-top:14px;border-top:1px solid #E4DDCD;font:400 15px/1.4 'Geist Mono';color:var(--muted)}
+.col.chosen .verdict{border-top-color:rgba(237,232,220,.18);color:#D4CCB9}
+.verdict b{color:var(--ink);font-weight:500}
+.col.chosen .verdict b{color:#FBF9F4}
+.col.fallback .verdict b{color:var(--indigo)}
+.footnote{position:absolute;left:72px;right:72px;bottom:34px;display:flex;justify-content:space-between;font:400 16.5px/1.3 'Geist Mono';color:var(--muted)}
+</style></head><body>
+<div class="header">
+  <div class="title">Leaving Claude: pros and cons by access model</div>
+  <div class="subtitle">Artificial Analysis Index (Opus 5.6 = 65)</div>
+</div>
+<div class="grid">
+  <div class="col">
+    <div>
+      <div class="top">
+        <div class="badge">24/7 batch · offline</div>
+        <div class="name">Local hardware</div>
+        <div class="cost">Upfront hardware + power<br>Desk models: ~20–28 index</div>
+      </div>
+      <div class="body">
+        <div class="pros">
+          <div class="group-label pro-label"><span class="dot"></span>Pro</div>
+          <ul>
+            <li>No external policy blocks or silent downgrades</li>
+            <li>Code and notes stay offline</li>
+            <li>Near-zero marginal cost once bought</li>
+          </ul>
+        </div>
+        <div class="cons">
+          <div class="group-label con-label"><span class="dot"></span>Contra</div>
+          <ul>
+            <li>Desktop workstations cannot fit 2.8T open models</li>
+            <li>Local models trail closed frontier on hard refactors</li>
+            <li>Hardware ages as model sizes shift</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="verdict"><b>Best for:</b> Batch &amp; privacy</div>
+  </div>
+
+  <div class="col">
+    <div>
+      <div class="top">
+        <div class="badge">Steady production</div>
+        <div class="name">Rented cloud GPUs</div>
+        <div class="cost">Fixed hourly GPU rent<br>Needs 40%+ utilization</div>
+      </div>
+      <div class="body">
+        <div class="pros">
+          <div class="group-label pro-label"><span class="dot"></span>Pro</div>
+          <ul>
+            <li>Full control over model weights and container</li>
+            <li>Scales past local desktop memory limits</li>
+            <li>No upfront hardware purchase</li>
+          </ul>
+        </div>
+        <div class="cons">
+          <div class="group-label con-label"><span class="dot"></span>Contra</div>
+          <ul>
+            <li>Sits idle while reading diffs and running tests</li>
+            <li>Multi-card frontier clusters outpace flat plans</li>
+            <li>Ops overhead for hosting and updates</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="verdict"><b>Best for:</b> Multi-user apps</div>
+  </div>
+
+  <div class="col fallback">
+    <div>
+      <div class="top">
+        <div class="badge">Light dev · ZDR backup</div>
+        <div class="name">Open-weight API / plan</div>
+        <div class="cost">Metered or $18–$80/mo plan<br>DeepSeek 40 · Kimi 43</div>
+      </div>
+      <div class="body">
+        <div class="pros">
+          <div class="group-label pro-label"><span class="dot"></span>Pro</div>
+          <ul>
+            <li>Zero idle burn; flat plans (GLM, Kimi) cap bills</li>
+            <li>ZDR hosts (DeepInfra) drop prompt retention</li>
+            <li>Pin a fixed checkpoint; no domain bans</li>
+          </ul>
+        </div>
+        <div class="cons">
+          <div class="group-label con-label"><span class="dot"></span>Contra</div>
+          <ul>
+            <li>Metered frontier tiers ($2/$10) outpace flat plans</li>
+            <li>Top open weights still lag closed frontier (43 vs. 65)</li>
+            <li>Needs routing to balance speed and quality</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="verdict"><b>Best for:</b> Routine &amp; fallback</div>
+  </div>
+
+  <div class="col chosen">
+    <div>
+      <div class="top">
+        <div class="badge">Chosen solo bridge</div>
+        <div class="name">Gemini + git workflow</div>
+        <div class="cost">Flat monthly subscription<br>Gemini 4 Neon: 59 index</div>
+      </div>
+      <div class="body">
+        <div class="pros">
+          <div class="group-label pro-label"><span class="dot"></span>Pro</div>
+          <ul>
+            <li>Near-frontier coding (59 vs. 65) without hardware</li>
+            <li>Exported rules, skills and hooks live in git</li>
+            <li>One config change to swap harness or model</li>
+          </ul>
+        </div>
+        <div class="cons">
+          <div class="group-label con-label"><span class="dot"></span>Contra</div>
+          <ul>
+            <li>Still a closed lab; policies could tighten later</li>
+            <li>Needs opt-out or ZDR fallback for private code</li>
+            <li>Full coding quota match still to be tested</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="verdict"><b>Best for:</b> Heavy solo coding</div>
+  </div>
+</div>
+<div class="footnote">
+  <span>Sources: Artificial Analysis Intelligence Index, DeepSeek &amp; Z.ai / Kimi public pricing (Dec 2026)</span>
+  <span>Fig. 1 · Access model trade-offs</span>
+</div>
+<script>document.fonts.ready.then(()=>{document.body.dataset.ready=1});</script>
+</body></html>

@@ -1,0 +1,58 @@
+---
+title: "Leaving Claude without falling behind"
+publishedAt: "2026-12-25"
+summary: "Anthropic's new topic blocks pushed me off Claude. Here is how LLM access models compare by usage profile and coding quality, and how to export Claude.ai artifacts, Projects, memory and Claude Code configs into git."
+image: "/images/blog/leaving-claude-without-falling-behind.png"
+---
+
+## Why I stopped using Claude
+
+Until recently I had no real complaint about Claude. I used it for coding and knowledge work every day and regularly hit my weekly usage limits. What changed my mind was Anthropic deciding which technical domains the model can touch.
+
+In [December 2026](https://www.anthropic.com/news/expanding-safeguards-ai-research), Anthropic announced that its next Opus release would block large language model (LLM) pretraining work, covering tokenizers, architectures, optimizers and scaling. Three days later, [Claude Opus 5.6 and Sonnet 5.6](https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6) arrived with safeguards across biology, cybersecurity, pretraining and cryptography. In [MathArena tests](https://casrai.org/news/claude-opus-5-6-mathematics-refusals-2026), Opus 5.6 refused 45 of 96 research math problems when an encryption filter misfired on number theory and algebraic geometry. Anthropic also confirmed an earlier safeguard had silently weakened responses without notifying users.
+
+## Matching the setup to your usage profile
+
+My first thought was to move straight to open-weight models. Comparing the main ways to access models shows that the right option depends on usage volume and coding quality.
+
+| Usage profile | Best-suited setup | Cost shape | Coding quality and catch |
+| --- | --- | --- | --- |
+| Light or bursty coding | Metered open-weight API (DeepSeek V4.1 Flash) | Pay per token, $0 idle | Solid for routine code (40 index); escalate hard tasks |
+| Heavy solo dev, open weights | Open-weight coding plan (GLM $18+, Kimi Code $19+) | Flat monthly cap | Predictable bills, no topic blocks; lags frontier (43 vs. 65) |
+| Heavy solo dev, frontier coding | Competing closed plan + ZDR API fallback | Flat cap + metered backup | Closest to Opus 5.6 (Gemini 4 Neon scores 59); still a closed lab |
+| 24/7 batch or strict privacy | Local hardware (GPU or big workstation) | Upfront hardware + power | Zero external filters; desk models (~20–28) lag on refactors |
+| Steady multi-user production | Rented cloud GPUs (40%+ utilization) | Fixed hourly rent | Full weight control under steady load; wastes money solo |
+
+For heavy solo coding, each open-weight route still had a catch. A desktop cannot load Moonshot's [Kimi K3.1 Pro](https://artificialanalysis.ai/models/kimi-k3-1-pro) (2.8T parameters), while rented graphics processing units (GPUs) sit idle between prompts. Metered APIs like [DeepSeek V4.1 Flash](https://api-docs.deepseek.com/quick_start/pricing/) handle routine work well, whereas Kimi K3.1 Pro lists at $2 input and $10 output per million tokens. Flat open-weight plans like Z.ai's GLM Coding Plan or Kimi Code cap monthly bills, yet they top out at open-weight scores (43 vs. Opus 5.6's 65).
+
+## Using Gemini as a bridge for now
+
+Because I did not want a large drop in coding quality, I moved to [Gemini 4 Neon](https://artificialanalysis.ai/models/gemini-4-neon) inside [Google Antigravity](https://antigravity.google), a terminal coding agent. Neon scores 59 on the Artificial Analysis Intelligence Index, much closer to Opus 5.6's 65 than top open weights at 43. A full month of multi-file coding will still test how its reasoning and limits hold up.
+
+I considered moving straight to [Pi](https://pi.dev/), an open-source coding agent that routes across Gemini, Zero Data Retention (ZDR) open-weight APIs and local models. That setup avoids tying my daily tool to Google, and Google included Pi in a [30-day pilot](https://blog.google/innovation-and-ai/technology/developers-tools/google-ai-ultra-eligible-coding-agents/) through January 9, 2027. After that date, quotas and eligible agents may change, while third-party personal calls fall under Google's [Unpaid Services terms](https://aistudio.google.com/docs/google-ai-plan-in-other-apps) allowing prompt logging. Antigravity logs interactions by default too unless I opt out, so I am waiting past January 9, 2027 before switching harnesses.
+
+![Pros and cons of the four paths discussed for leaving Claude at heavy solo usage: local hardware, rented cloud GPUs, open-weight APIs and coding plans, and a Gemini bridge paired with portable git rules.](/images/blog/leaving-claude-without-falling-behind/paths-pros-cons.png)
+
+## Getting your workflow out of Claude
+
+Changing the model takes minutes, while untangling the prompts, artifacts and automation stored inside Claude.ai and Claude Code is more tedious.
+
+Claude.ai's built-in account export (`Settings > Privacy > Export data` on web or desktop) has a catch documented in [Anthropic's help page](https://support.claude.com/en/articles/9450526-export-your-claude-data). The emailed ZIP holds chat history as JSON, yet it omits uploaded files and lists artifacts only as links that break once an account closes. Rather than clicking Download on every artifact by hand, I used [Claude in Chrome](https://claude.com/claude-in-chrome), Anthropic's browser extension, to automate exporting artifacts from my signed-in session into local files. Saved memory exports as Markdown under `Settings > Your Claude > Export memory`, while Project instructions and reference docs still need copying into git because Claude has no Project export.
+
+Claude Code stores everything locally, so porting comes down to three things:
+
+- Move `CLAUDE.md` instructions into `AGENTS.md` and reusable workflows into standard `SKILL.md` folders that Antigravity and Pi also read (such as my [prose-kit](https://github.com/taferh/prose-kit) repo).
+- Replace hooks in `.claude/settings.json` with plain shell scripts, git hooks or continuous integration (CI) checks.
+- Keep Model Context Protocol (MCP) server configs in git rather than inside one client's local settings.
+
+## Keeping the next switch simple
+
+Moving from Anthropic to Google replaces one closed provider with another, and Google could introduce similar limits later. Once instructions, artifacts, skills and checks live in git, switching again means changing a provider config instead of rebuilding habits.
+
+For blocked topics or private code, I keep [DeepInfra](https://deepinfra.com) as a ZDR fallback for DeepSeek V4.1 Flash and Kimi K3.1 Pro. DeepInfra keeps no prompt logs, and I can pin a specific checkpoint.
+
+Drafting this post tested the exported workflow on Gemini inside Antigravity without Claude, while the ZDR open-weight route stays in reserve for blocked or sensitive work.
+
+![My declauding path from my past Claude setup to a portable workflow: exporting artifacts via Claude in Chrome and configs into git, running Gemini 4 Neon in Antigravity today with a ZDR open-weight API escape hatch, and deciding between Antigravity and Pi after Google's January 9, 2027 pilot ends.](/images/blog/leaving-claude-without-falling-behind/personal-plan.png)
+
+If you rely on Claude today, pick one Project, hook or recurring prompt and move it into git (`AGENTS.md`, `SKILL.md` or a script) before a policy change hits.
