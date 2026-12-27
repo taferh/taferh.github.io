@@ -41,7 +41,7 @@ Claude.ai's built-in account export (`Settings > Privacy > Export data` on web o
 
 Claude Code stores everything locally, so porting comes down to three things:
 
-- Move `CLAUDE.md` instructions into `AGENTS.md` and reusable workflows into standard `SKILL.md` folders that Antigravity and Pi also read (such as my [prose-kit](https://github.com/taferh/prose-kit) repo).
+- Move `CLAUDE.md` instructions into `AGENTS.md` and reusable workflows into standard `SKILL.md` folders that Antigravity and Pi also read.
 - Replace hooks in `.claude/settings.json` with plain shell scripts, git hooks or continuous integration (CI) checks.
 - Keep Model Context Protocol (MCP) server configs in git rather than inside one client's local settings.
 
@@ -51,7 +51,7 @@ Moving from Anthropic to Google replaces one closed provider with another, and G
 
 For blocked topics or private code, I keep [DeepInfra](https://deepinfra.com) as a ZDR fallback for DeepSeek V4.1 Flash and Kimi K3.1 Pro. DeepInfra keeps no prompt logs, and I can pin a specific checkpoint.
 
-Drafting this post tested the exported workflow on Gemini inside Antigravity without Claude, while the ZDR open-weight route stays in reserve for blocked or sensitive work.
+Drafting this post tested that portability on Gemini inside Antigravity with [prose-kit](https://github.com/taferh/prose-kit), the writing skill I built for Claude Code and described in [Harness your LLM writing](/blog/harness-your-llm-writing). Antigravity ran its style rules, linter checks and review steps without Claude.
 
 ![My declauding path from my past Claude setup to a portable workflow: exporting artifacts via Claude in Chrome and configs into git, running Gemini 4 Neon in Antigravity today with a ZDR open-weight API escape hatch, and deciding between Antigravity and Pi after Google's January 9, 2027 pilot ends.](/images/blog/leaving-claude-without-falling-behind/personal-plan.png)
 
