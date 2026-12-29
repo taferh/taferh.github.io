@@ -1,0 +1,116 @@
+---
+title: "From Google's CASP17 post to a reproducible protein-folding skill"
+publishedAt: "2026-12-29"
+summary: "Free-form prose prompts followed the same scientific route only 18% of the time, whereas a predefined step graph with code gates hit 100%. Applied to AlphaFold 3 across blind CASP16 targets, curated inputs beat the official server on all seven full-stoichiometry domains."
+image: "/images/blog/curate-what-alphafold3-is-fed.png"
+---
+
+## From Google's CASP17 post to a reproducible folding process
+
+In December 2026, Google's Antigravity team published *"Gemini extends protein structure prediction"* [1]. Their agents rebuilt AlphaFold 3's [2] input alignments on hard CASP17 targets without changing model weights. The idea was compelling, yet the article left out concrete methods, branching rules, and reproducible code.
+
+I turned that idea into a structured Skill Process instead of a free-form markdown prompt. After ending a customer engagement, I had been building a life-science research system for reproducible and traceable science. Across four questions repeated five times on that system, free-form prose instructions hit the same route only 18% of the time (plain chat scored 5%). Moving the exact same workflow into a structured Skill Process pushed route consistency to 100%, using predefined steps, conditional gates, evidence tables outside the prompt, and recorded judgements.
+
+Every folding run executes one controlled experiment. It folds from default hosted alignments first and records diagnostics. It then runs only the levers justified by those numbers and compares both folds under identical weights and sampling.
+
+## Why structured gates hold where prose instructions drift
+
+Left to free-form prose, an agent improvises when it should stop and rearranges steps when order matters. The Skill Process locks three rules into the step graph.
+
+First, a conditional branch halts the run whenever the baseline is already well-sampled. On haemoglobin subunit alpha (`P69905`), removing 13 short fragments from 217 rows nudged predicted local distance difference test (`pLDDT`) from 92.48 to 92.49, inside its 0.73 spread. A hard gate records `well-sampled` and stops cleanly instead of intervening.
+
+Second, the step graph enforces sequence before structure using ColabFold [3], European Bioinformatics Institute HMMER3 [5], and Foldseek [4]. On CASP17 target `T1331` (crystal structure still withheld), the single-sequence baseline returned zero `afdb50` hits and calibrated template modelling (`TM`) estimate 0.330 ± 0.109 (rank 333 of 357). Adding three relatives manually from Phaeoexplorer lifted TM to 0.841 ± 0.024 (rank 31 of 357).
+
+That 4-row model unlocked 493 Foldseek hits at probability 0.9 or higher, reaching rank 10 (497 rows) and rank 2 of 357 with a second round. Every CASP16 run below ran automatically without manual lookups. Third, redundancy thinning at 90% identity fits deep alignments inside AlphaFold 3's [2] 1,024-row draw, keeping diverse homologues visible.
+
+I store the workflow as a Business Process Model and Notation 2.0 (BPMN) graph using the BPMN-Based Ontology (BBO) [8]. Deterministic searches, folds, and safety gates become `ServiceTask` nodes, while each single-question agent judgement becomes a `UserTask`. Conditional rules compile to `ExclusiveGateway` diamonds with `ConditionalSequenceFlow` edges, and large alignments and structures stay in evidence tables outside prompt context.
+
+![Graphical overview of the guided-protein-fold Skill Process in Business Process Model and Notation 2.0 (BPMN) and the BPMN-Based Ontology (BBO). Teal ServiceTask nodes run deterministic searches, folds, and safety gates, rose UserTask nodes record single-question agent judgements, indigo ExclusiveGateway diamonds enforce conditional branches including the well-sampled early exit, and slate evidence tables keep large alignments and coordinate files outside prompt context.](/images/blog/curate-what-alphafold3-is-fed/skill-process-bpmn.png)
+
+## Performance overview across CASP16 use cases
+
+Enforcing exact stoichiometry, symmetry mates, gap-safe residue pairing, and a pre-CASP16 template cutoff (2024-05-01) keeps every comparison honest [6]. Every reference entered the Protein Data Bank after AlphaFold 3's 2021-09-30 training cutoff. Every ranked target is scored against official CASP16 processed reference structures using `OpenStructure` 2.12.0 and `US-align`.
+
+| Target (modality, stoichiometry) | PDB | Baseline (25) | Guided (25) | Official AF3 server | Guided rank |
+|---|---|---|---|---|---|
+| `T1266-D1` (multi-domain, `A1`) | `8QFB` | 1.233 Å | 0.754 Å | 1.767 Å | 1/62 RMSD, 1/62 TM |
+| `T1280-D1` (monomer, `A1`) | `9F5M` | 0.803 Å | 0.804 Å | 0.869 Å | 19/60 RMSD, 19/60 TM |
+| `T1299-D1` (monomer, `A1`) | `9FJL` | 1.026 Å | 1.034 Å | 1.045 Å | 37/56 RMSD, 36/56 TM |
+| `T1206-D1` (homodimer, `A2`) | `9CP0` | 0.582 Å | 0.483 Å | 0.508 Å | 4/82 RMSD, 6/82 TM |
+| `T1201-D1` (homodimer, `A2`) | `8BWD` | 1.616 Å | 1.386 Å | 1.583 Å | 3/90 RMSD, 1/90 TM |
+| `T1201` whole (`A2`, `B + B@2`) | `8BWD` | 1.656 Å / 0.961 TM | 1.465 Å / 0.970 TM | 0.963 TM (10/74) | 1/74 TM, 29/74 ICS |
+| `H1245` whole (heterodimer, `A1B1`) | `35AW` | 11.248 Å / 0.698 TM | 3.556 Å / 0.868 TM | 0.845 TM (28/75) | 14/75 TM, 28/75 ICS |
+| `T1245s1-D1` (heterodimer, `A1B1`) | `35AW` | 1.509 Å | 1.545 Å | 1.645 Å | 15/84 RMSD, 14/84 TM |
+| `T1245s2-D1` (orphan chain, `A1B1`) | `35AW` | 11.743 Å | 3.736 Å | 4.016 Å | 48/84 RMSD, 38/84 TM |
+| `T1267s1-D1` (protomer*, `A1B1`) | `9QBQ` | 6.852 Å | 6.896 Å | 6.877 Å | 72/84 RMSD, 35/84 TM |
+| `T1267s1-D2` (protomer*, `A1B1`) | `9QBQ` | 1.608 Å | 1.526 Å | 1.671 Å | 10/84 RMSD, 33/84 TM |
+| `T1267s2-D1` (protomer*, `A1B1`) | `9QBQ` | 2.346 Å | 2.442 Å | 2.597 Å | 18/84 RMSD, 12/84 TM |
+| `M1209` (Fab + 72-nt RNA, `A1B1R1`) | `9C2K` | 10.551 Å | 10.891 Å | 17.729 Å (28/30) | 4/30 RMSD, 5/30 ICS |
+| `T1214` (`A1` + `PQQ`, `Ca²⁺`) | `9C4O` | 1.663 Å / 0.738 Å lig | 1.031 Å / 0.519 Å lig | unranked | 0.988 TM |
+
+*\*`H1267` folded as its 926-residue `A1B1` heterodimer protomer rather than the 1,852-residue `A2B2` tetramer.*
+
+Across the seven full-stoichiometry protein domains, guided runs beat the official AlphaFold 3 server on all seven domains (mean root-mean-square deviation percentile 25.8%, rank 7 of 51 Model-1 groups). Baseline runs beat it on four of seven (41.4%, rank 13 of 51), while the server sat at 44.1% (rank 16 of 51). Adding the three `H1267` protomer domains lifted the panel to nine of ten beating the server (30.0%, rank 4 of 51 vs server 53.0%, rank 36 of 51).
+
+Ordinal ranks stretch narrow tie shelves to look wide. Plotting every CASP16 Model-1 score puts our modest ranks (`37/56` on `T1299-D1`, `72/84` on `T1267s1-D1`, `14/75` on `H1245`) inside the main cluster. They sit alongside or ahead of the official server, while failed entries trail far behind.
+
+![Score distributions across all 13 ranked CASP16 entries comparing every Model-1 competition entrant against our 25-structure baseline, the official AlphaFold 3 server (304s), and our guided skill (better structures to the left on every panel).](/images/blog/curate-what-alphafold3-is-fed/casp16-rank-distributions.png)
+
+![Superposition of official experimental PDB structures (slate grey) and guided AlphaFold 3 predictions (teal, blue, and gold) across four CASP16 modalities. Panels show multi-domain monomer T1266 (8QFB), symmetry homodimer T1201 (8BWD), PQQ and calcium receptor T1214 (9C4O, experimental grey markers beneath the predicted ligand markers), and antibody-RNA complex M1209 (9C2K).](/images/blog/curate-what-alphafold3-is-fed/casp16-structure-gallery.png)
+
+Folding the true biological complex and scoring the full crystal assembly fixed three apparent failures on their own. Folding `T1206` as one chain scored 1.371 Å (rank 71 of 82), whereas its homodimer reached 0.483 Å (rank 4 of 82). Expanding symmetry mate `B + B@2` on `T1201` matched CASP16's 136-contact dimer at rank 1 of 74 on oligomer TM-score (29 of 74 on interface contacts; server 40). On `T1280`, matching residue names across a missing loop recovered all 234 scored positions.
+
+## Deterministic gates and improving our two hardest heteromers
+
+Three early failures proved that code gates must bound every curation choice. On multi-domain `T1266-D1` (`PDB 8QFB`), a rigid 0.75 coverage filter discarded 3,347 of 3,799 rows and worsened error from 1.014 Å to 1.160 Å. Dropping that filter yielded 0.754 Å against the official CASP16 domain target (rank 1 of 62 across RMSD, TM-score, and LDDT).
+
+AlphaFold 3 can also read solved three-dimensional backbones from the Protein Data Bank as structural templates, using them as spatial starting hints alongside sequence alignments. On orphan `T1245s2`, low-confidence templates (0.505 to 0.72 match probability) pulled samples toward distant folds and split 25 structures into 12 to 14 clusters (2.949 to 2.984 Å vs 2.610 Å baseline). A hard gate now accepts templates only at 0.9 match probability or higher and blocks any structure released after the benchmark cutoff.
+
+Our weakest target, `H1245` (`35AW`), exposed two stacked bugs. Chain B collapsed to pLDDT 42.31 inside the baseline complex, so Foldseek skipped it and self-template rescue stalled at 7.705 Å (rank 69 of 75). Chain B's alignment held nine short tandem-repeat fragments (below 25% coverage) from two snail proteins drowning one bacterial homologue.
+
+Filtering fragments below 35% coverage (one hit per accession) removed that noise. Running Foldseek [4] on the rescued 79.11-pLDDT monomer added 35 clean homologues. At 10 recycles, `H1245` dropped to 3.556 Å (`0.868` TM, rank 14 of 75; `0.345` ICS, rank 28 of 75), beating the server on `T1245s1-D1` (1.545 Å) and `T1245s2-D1` (3.736 Å). On isolated `T1245s2`, repeat filtering hit 20 clusters, and the guard reverted to 2.610 Å.
+
+On `H1267` (`9QBQ`), the 1,852-residue `A2B2` tetramer exceeded 12 GB graphics memory, while unpartnered `T1267s1` dropped `T1267s2` and all 513 paired rows. `9QBQ` forms a dimer of tight `A1B1` heterodimers (`T1267s1-D1` makes 28 contacts with `T1267s2` and zero across dimers). Reducing `A2B2` to `A1B1` (926 residues) lifted `T1267s1-D2` from 2.164 Å (`71/84`) to 1.526 Å (`10/84`). `T1267s2-D1` hit 2.442 Å (`18/84`), while `T1267s1-D1` stayed near 6.9 Å like the server (6.877 Å).
+
+Both modest ranks reflect exposed loops rather than misfolded cores. `T1267s1-D1` aligns 116 of 154 core residues to 1.24 Å while a 14-residue tetramer linker swings 33.6 Å; 67 of 84 groups sit between 6.740 Å and 6.937 Å, so 0.044 Å shifts rank from 49 to 72. `T1245s2-D1` aligns 95 of 116 core residues to 1.01 Å, leaving two antidote-binding loops unpinned with one bacterial pair. Top teams paired metagenomic operons or sampled thousands of seeds. Our 25-sample run ranks 7 of 29 servers on TM-score (14 of 29 on ICS), ahead of the official server at 14 and 17 of 29.
+
+![Before-and-after 3D superpositions against official experimental structures (slate grey) on our two hardest CASP16 hetero-oligomers. Top row shows orphan heterodimer H1245 (35AW), and bottom row shows heterotetramer protomer H1267 (9QBQ), comparing unrescued or unpartnered folds (coral) with guided 10-recycle, 25-structure complex predictions (teal and blue).](/images/blog/curate-what-alphafold3-is-fed/heteromer-rescue-overlays.png)
+
+## Extending the process to nucleic acids, cofactors, and ions
+
+Real drug-discovery targets rarely consist of a single naked polypeptide chain. The same predefined step graph extends to ribonucleic acid (RNA), cofactors, and ions when non-protein partners stay protected by parser checks and scoring boundaries stay explicit.
+
+On `M1209` (`PDB 9C2K`), an antibody Fab binds a 72-nucleotide RNA stem-loop, and AlphaFold 3 [2] required an empty unpaired-alignment entry for the RNA. Against the official CASP16 target, baseline and guided folds scored 10.551 Å (`3/30`) and 10.891 Å (`4/30`) root-mean-square deviation (RMSD), and both hit rank 5 of 30 on interface contacts (`ICS` 0.927 and 0.924). The official AlphaFold 3 server sat at 17.729 Å (`28/30`) and 0.778 `ICS` (`15/30`) [6]. The guard kept the guided fold because internal confidence and consensus matched within 0.015.
+
+On `T1214` (`PDB 9C4O`), a 677-residue enzyme binds pyrroloquinoline quinone (`PQQ`) and a calcium ion. Excluding non-protein calcium atoms from backbone confidence tracking kept chain pLDDT accurate. Guided curation cut backbone error from 1.663 Å to 1.031 Å (`0.988` `US-align` TM-score) and ligand centroid error from 0.738 Å to 0.519 Å.
+
+Every CASP16 comparison above uses the official processed target structures scored with `OpenStructure` 2.12.0 and `US-align`, calibrated on the published `304s` control entries (and `145s` on `T1201o`). All ten domain RMSD and TM-score controls reproduced the published tables to 0.000, and trimmed interface contacts matched identically. Keeping coordinate files inside evidence tables keeps every agent decision lean and auditable.
+
+## Try the standalone skill on one hard target
+
+I packaged the workflow, its step discipline, and every deterministic gate in [`guided-protein-fold`](https://github.com/taferh/guided-protein-fold) [7], a standalone MIT-licensed repository using only the Python 3.11+ standard library. It pairs a structured `SKILL.md` protocol with tested command-line helpers that handle parsing, gating, job building, reranking, and assembly scoring.
+
+A typical guided run needs five commands between the baseline and guided AlphaFold 3 folds:
+
+```bash
+python3 -m guided_fold parse-input target.fasta --file --stoichiometry A2B2 --max-residues 1536 > parsed.json
+python3 -m guided_fold msa "$SEQ_A" --out raw_a.a3m
+python3 -m guided_fold foldseek baseline.cif --query "$SEQ_A" --out fs_a.a3m
+python3 -m guided_fold templates baseline.cif "$SEQ_A" --reference 35AW --cutoff 2024-05-01 --out cands.json
+python3 -m guided_fold guard guided.json baseline.cif baseline.json --guided-cif guided.cif --cif-out final.cif
+```
+
+Default endpoints (`api.colabfold.com` [3], `search.foldseek.com` [4], and `www.ebi.ac.uk` [5]) receive query sequences and probe backbones. For confidential targets, pass `--colabfold-url`, `--foldseek-url`, and `--hmmer-url` (or matching environment variables) to route through self-hosted servers behind the exact same local gates. AlphaFold 3 weights stay outside the repository under Google DeepMind terms [2], and the European Bioinformatics Institute HMMER3 server requires a caller email.
+
+Seven stoichiometry-matched domains, two co-folding complexes, and two hard heteromers form a focused validation set. Install `guided-protein-fold` from GitHub, run it on one target where default alignments leave a weak region or uncertain interface, and share in the comments which gate caught a mistake first.
+
+## References
+
+1. Gemini extends protein structure prediction, Tian, Singh, and Colwell, 15 December 2026. https://antigravity.google/blog/gemini-extends-protein-structure-prediction/
+2. Accurate structure prediction of biomolecular interactions with AlphaFold 3, Abramson et al., 2024. https://www.nature.com/articles/s41586-024-07487-w
+3. ColabFold: making protein folding accessible to all, Mirdita et al., 2022. https://doi.org/10.1038/s41592-022-01488-1
+4. Fast and accurate protein structure search with Foldseek, van Kempen et al., 2024. https://www.nature.com/articles/s41587-023-01773-0
+5. EMBL-EBI HMMER3 (`hmmer3_phmmer`) Job Dispatcher service, European Bioinformatics Institute. https://www.ebi.ac.uk/Tools/hmmer/search/phmmer
+6. CASP16 official result tables (`CASP16_prot_domains.scores.csv`, `CASP16_prot_oligo.scores.csv`, `CASP16_hybrid.scores.csv`), Protein Structure Prediction Center. https://predictioncenter.org/download_area/CASP16/results/tables/
+7. guided-protein-fold: zero-database AlphaFold 3 workflow skill and standard-library helpers, Hakim Tafer, 2026. https://github.com/taferh/guided-protein-fold
+8. BBO: BPMN 2.0 Based Ontology for Business Process Representation, Annane, Aussenac-Gilles, and Kamel, ECKM 2019. https://hal.science/hal-02365012
